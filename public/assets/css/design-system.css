@@ -1063,7 +1063,7 @@ select.form-input {
   .glass-card, .glass-card-static { padding: var(--space-4); }
 
   .navbar-brand { font-size: 0.9375rem; gap: 6px; }
-  .navbar-brand svg, .navbar-brand img { height: 34px !important; width: auto !important; }
+  .navbar-brand svg, .navbar-brand img { height: 48px !important; width: auto !important; }
   .navbar-actions { gap: 6px; }
   .navbar-actions .btn-sm { padding: 6px 10px; font-size: 0.78rem; min-height: 36px; }
 
