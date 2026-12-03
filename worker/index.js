@@ -52,11 +52,40 @@ export default {
     // Serve static frontend assets for non-API requests (Cloudflare Workers + Assets)
     if (!path.startsWith('/api/') && path !== '/api') {
       if (env.ASSETS) {
-        return env.ASSETS.fetch(request);
+        const assetRes = await env.ASSETS.fetch(request);
+        if (path.startsWith('/assets/') && assetRes.ok) {
+          const cachedAsset = new Response(assetRes.body, assetRes);
+          cachedAsset.headers.set('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400');
+          return cachedAsset;
+        }
+        return assetRes;
       }
     }
 
+    const isPublicCacheable =
+      method === 'GET' &&
+      !request.headers.get('Authorization') &&
+      url.searchParams.get('include_inactive') !== '1' &&
+      (
+        path === '/api/categories' ||
+        path === '/api/tests' ||
+        path.startsWith('/api/tests/') ||
+        path === '/api/packages' ||
+        path.startsWith('/api/packages/') ||
+        path === '/api/branches' ||
+        /^\/api\/branches\/\d+$/.test(path) ||
+        path === '/api/offers/active' ||
+        path === '/api/settings/public'
+      );
+
     try {
+      // Return edge-cached response for public catalog endpoints
+      if (isPublicCacheable && typeof caches !== 'undefined' && caches.default) {
+        const cacheKey = new Request(url.toString(), { method: 'GET' });
+        const hit = await caches.default.match(cacheKey);
+        if (hit) return hit;
+      }
+
       // Health check
       if (path === '/api/health' && method === 'GET') {
         return jsonResponse({
@@ -70,7 +99,18 @@ export default {
       // Dispatch to route modules
       for (const handler of ROUTE_HANDLERS) {
         const res = await handler(request, env, path, method, origin);
-        if (res) return res;
+        if (res) {
+          if (isPublicCacheable && res.status === 200 && typeof caches !== 'undefined' && caches.default) {
+            const cachedRes = new Response(res.body, res);
+            cachedRes.headers.set('Cache-Control', 'public, max-age=60, s-maxage=120, stale-while-revalidate=300');
+            const cacheKey = new Request(url.toString(), { method: 'GET' });
+            if (ctx && typeof ctx.waitUntil === 'function') {
+              ctx.waitUntil(caches.default.put(cacheKey, cachedRes.clone()));
+            }
+            return cachedRes;
+          }
+          return res;
+        }
       }
 
       return errorResponse(`Route not found: ${method} ${path}`, 404, origin);
