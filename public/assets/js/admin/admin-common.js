@@ -128,12 +128,9 @@ const AdminCommon = (() => {
 
     sidebar.innerHTML = `
       <div class="admin-sidebar-header">
-        <a href="/admin/dashboard.html" class="admin-brand">
-          ${Components.logoSVG(34)}
-          <div>
-            <span>Ranchi Pathology</span>
-            <small>Admin Console</small>
-          </div>
+        <a href="/admin/dashboard.html" class="admin-brand" style="flex-direction:column;align-items:flex-start;gap:4px;">
+          ${Components.logoSVG(40)}
+          <small style="margin-left:2px;">Admin Console</small>
         </a>
         <button class="admin-sidebar-close" id="admin-sidebar-close" aria-label="Close sidebar">
           ${Components.icon('close')}

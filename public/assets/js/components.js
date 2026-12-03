@@ -5,15 +5,9 @@
 
 const Components = (() => {
 
-  /* ─── Medical Logo SVG ─── */
-  function logoSVG(size = 36) {
-    return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect x="4" y="4" width="40" height="40" rx="12" fill="url(#logo-grad)"/>
-      <path d="M24 14v20M14 24h20" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
-      <defs><linearGradient id="logo-grad" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
-        <stop stop-color="#1463C5"/><stop offset="1" stop-color="#123B70"/>
-      </linearGradient></defs>
-    </svg>`;
+  /* ─── Brand Logo ─── */
+  function logoSVG(size = 40) {
+    return `<img src="/assets/images/logo.png" alt="Ranchi Pathology" style="height:${size}px;width:auto;max-width:100%;object-fit:contain;display:block;border-radius:8px;background:rgba(255,255,255,0.92);padding:2px 6px;">`;
   }
 
   /* ─── Icons (Lucide-style minimal SVGs) ─── */
@@ -76,8 +70,7 @@ const Components = (() => {
     <nav class="navbar" role="navigation" aria-label="Main Navigation">
       <div class="container navbar-inner">
         <a href="/" class="navbar-brand" aria-label="Ranchi Pathology Home">
-          ${logoSVG(36)}
-          <span>Ranchi Pathology</span>
+          ${logoSVG(44)}
         </a>
         <div class="navbar-links">
           <a href="/" class="${activePage === 'home' ? 'active' : ''}">Home</a>
@@ -99,8 +92,7 @@ const Components = (() => {
       <div class="mobile-menu-panel">
         <button class="mobile-menu-close" id="mobile-menu-close" aria-label="Close menu">${icon('close')}</button>
         <div class="navbar-brand" style="margin-bottom:1rem">
-          ${logoSVG(32)}
-          <span>Ranchi Pathology</span>
+          ${logoSVG(40)}
         </div>
         <div class="mobile-menu-links">
           <a href="/">Home</a>
@@ -124,7 +116,7 @@ const Components = (() => {
       <div class="container">
         <div class="footer-grid">
           <div>
-            <div class="footer-brand">${logoSVG(32)} Ranchi Pathology</div>
+            <div class="footer-brand">${logoSVG(46)}</div>
             <p class="footer-desc">Reliable diagnostic testing, convenient bookings and trusted healthcare services across Jharkhand.</p>
             <p style="font-size:var(--fs-sm);opacity:0.7">Branches: Chandwa · Lohardaga · Ranchi</p>
           </div>
