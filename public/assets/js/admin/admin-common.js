@@ -129,7 +129,7 @@ const AdminCommon = (() => {
     sidebar.innerHTML = `
       <div class="admin-sidebar-header">
         <a href="/admin/dashboard.html" class="admin-brand" style="flex-direction:column;align-items:flex-start;gap:4px;">
-          ${Components.logoSVG(60)}
+          ${Components.logoSVG(56)}
           <small style="margin-left:2px;">Admin Console</small>
         </a>
         <button class="admin-sidebar-close" id="admin-sidebar-close" aria-label="Close sidebar">

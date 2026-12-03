@@ -1011,16 +1011,64 @@
 
 @media (max-width: 768px) {
   .admin-header {
-    padding: var(--space-3) var(--space-4);
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .admin-header-right {
+    gap: 6px;
+  }
+
+  .admin-page-title {
+    font-size: var(--fs-base);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .admin-page-subtitle,
+  .hide-sm {
+    display: none;
   }
 
   .admin-content {
-    padding: var(--space-4);
+    padding: var(--space-3);
   }
 
   .admin-user-chip .admin-user-name,
   .env-badge {
     display: none;
+  }
+
+  .filter-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-field {
+    min-width: 0 !important;
+    width: 100%;
+  }
+
+  .notif-dropdown {
+    right: -44px;
+    width: min(320px, calc(100vw - 24px));
+  }
+
+  .drawer-panel {
+    width: 100%;
+    max-width: 100vw;
+  }
+
+  .data-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .data-card-actions .btn {
+    flex: 1;
+    min-width: 110px;
   }
 
   .form-grid-2,
@@ -1046,5 +1094,9 @@
 @media (max-width: 480px) {
   .metric-grid {
     grid-template-columns: 1fr;
+  }
+
+  .login-card {
+    padding: var(--space-5);
   }
 }

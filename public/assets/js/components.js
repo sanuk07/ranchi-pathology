@@ -70,7 +70,7 @@ const Components = (() => {
     <nav class="navbar" role="navigation" aria-label="Main Navigation">
       <div class="container navbar-inner">
         <a href="/" class="navbar-brand" aria-label="Ranchi Pathology Home">
-          ${logoSVG(64)}
+          ${logoSVG(60)}
         </a>
         <div class="navbar-links">
           <a href="/" class="${activePage === 'home' ? 'active' : ''}">Home</a>
@@ -116,7 +116,7 @@ const Components = (() => {
       <div class="container">
         <div class="footer-grid">
           <div>
-            <div class="footer-brand">${logoSVG(72)}</div>
+            <div class="footer-brand">${logoSVG(76)}</div>
             <p class="footer-desc">Reliable diagnostic testing, convenient bookings and trusted healthcare services across Jharkhand.</p>
             <p style="font-size:var(--fs-sm);opacity:0.7">Branches: Chandwa · Lohardaga · Ranchi</p>
           </div>
