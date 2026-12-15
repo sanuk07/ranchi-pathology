@@ -2,7 +2,7 @@
 // Ranchi Pathology — Admin Auth Routes
 // =====================================================
 
-import { hashPassword, verifyPassword, createToken, authMiddleware } from '../utils/auth.js';
+import { hashPassword, verifyPassword, createToken, authMiddleware, getJwtSecret } from '../utils/auth.js';
 import { jsonResponse, errorResponse, parseBody, validateRequired, sanitizeString } from '../utils/helpers.js';
 
 const MAX_FAILED_ATTEMPTS = 5;
@@ -71,7 +71,7 @@ async function handleSetup(request, env, origin) {
      VALUES (?, 'admin_setup', 'admin', ?, ?, ?)`
   ).bind(adminId, adminId, JSON.stringify({ username, role: 'super_admin' }), ip).run();
 
-  const secret = env.ADMIN_JWT_SECRET || 'dev-secret-change-me';
+  const secret = await getJwtSecret(env);
   const token = await createToken(admin, secret);
 
   return jsonResponse({ admin, token, message: 'Initial admin created successfully' }, 201, origin);
@@ -159,7 +159,7 @@ async function handleLogin(request, env, origin) {
      VALUES (?, 'login_success', 'admin', ?, ?)`
   ).bind(admin.id, admin.id, ip).run();
 
-  const secret = env.ADMIN_JWT_SECRET || 'dev-secret-change-me';
+  const secret = await getJwtSecret(env);
   const token = await createToken(admin, secret);
 
   return jsonResponse({

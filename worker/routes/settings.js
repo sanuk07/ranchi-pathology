@@ -71,7 +71,7 @@ async function getAdminSettings(request, env, origin) {
   if (error || !admin) return errorResponse(error || 'Unauthorized', 401, origin);
 
   const { results } = await env.DB.prepare(
-    'SELECT key, value, updated_at FROM business_settings ORDER BY key ASC'
+    "SELECT key, value, updated_at FROM business_settings WHERE key != '_internal_jwt_secret' ORDER BY key ASC"
   ).all();
 
   const settings = Object.fromEntries(results.map(r => [r.key, r.value]));
@@ -86,7 +86,7 @@ async function updateAdminSettings(request, env, origin) {
   if (!body) return errorResponse('Invalid JSON body', 400, origin);
 
   const updates = body.settings && typeof body.settings === 'object' ? body.settings : body;
-  const entries = Object.entries(updates).filter(([k, v]) => k && v !== undefined && v !== null);
+  const entries = Object.entries(updates).filter(([k, v]) => k && k !== '_internal_jwt_secret' && v !== undefined && v !== null);
 
   if (entries.length === 0) {
     return errorResponse('No settings provided to update', 400, origin);

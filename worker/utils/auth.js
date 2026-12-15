@@ -107,6 +107,46 @@ export async function verifyToken(token, secret) {
   }
 }
 
+let cachedDbJwtSecret = null;
+
+/**
+ * Resolve the JWT signing secret: prefers env.ADMIN_JWT_SECRET,
+ * otherwise generates and persists a random 256-bit secret in D1 so no hardcoded fallback is ever used.
+ */
+export async function getJwtSecret(env) {
+  if (env && env.ADMIN_JWT_SECRET) {
+    return env.ADMIN_JWT_SECRET;
+  }
+  if (cachedDbJwtSecret) return cachedDbJwtSecret;
+  if (env && env.DB) {
+    try {
+      const row = await env.DB.prepare(
+        "SELECT value FROM business_settings WHERE key = '_internal_jwt_secret'"
+      ).first();
+      if (row && row.value && row.value.length >= 32) {
+        cachedDbJwtSecret = row.value;
+        return cachedDbJwtSecret;
+      }
+      const bytes = crypto.getRandomValues(new Uint8Array(32));
+      const generated = bufToHex(bytes);
+      await env.DB.prepare(
+        "INSERT OR IGNORE INTO business_settings (key, value, updated_at) VALUES ('_internal_jwt_secret', ?, datetime('now'))"
+      ).bind(generated).run();
+      const stored = await env.DB.prepare(
+        "SELECT value FROM business_settings WHERE key = '_internal_jwt_secret'"
+      ).first();
+      cachedDbJwtSecret = (stored && stored.value) || generated;
+      return cachedDbJwtSecret;
+    } catch {
+      // Fallback ephemeral random secret per isolate if DB unavailable
+    }
+  }
+  if (!cachedDbJwtSecret) {
+    cachedDbJwtSecret = bufToHex(crypto.getRandomValues(new Uint8Array(32)));
+  }
+  return cachedDbJwtSecret;
+}
+
 /**
  * Auth middleware: extracts and verifies the JWT from the Authorization header.
  * Returns { admin, error }.
@@ -117,7 +157,7 @@ export async function authMiddleware(request, env) {
     return { admin: null, error: 'Authentication required' };
   }
   const token = authHeader.slice(7);
-  const secret = env.ADMIN_JWT_SECRET || 'dev-secret-change-me';
+  const secret = await getJwtSecret(env);
   const payload = await verifyToken(token, secret);
   if (!payload) {
     return { admin: null, error: 'Invalid or expired token' };

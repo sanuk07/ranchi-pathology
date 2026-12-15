@@ -35,7 +35,7 @@
         </button>
         <div style="text-align:center;margin-top:1.25rem;display:flex;justify-content:space-between;align-items:center;font-size:var(--fs-xs)">
           <a href="/" style="color:var(--muted)">Back to Website</a>
-          <button type="button" id="show-setup-btn" style="background:none;border:none;color:var(--blue);font-weight:600;font-size:var(--fs-xs)">
+          <button type="button" id="show-setup-btn" style="display:none;background:none;border:none;color:var(--blue);font-weight:600;font-size:var(--fs-xs)">
             Initial Admin Setup
           </button>
         </div>
@@ -125,17 +125,22 @@
         }
       }
 
-      document.getElementById('show-setup-btn').addEventListener('click', () => switchMode('setup'));
+      const showSetupBtn = document.getElementById('show-setup-btn');
+      if (showSetupBtn) showSetupBtn.addEventListener('click', () => switchMode('setup'));
       document.getElementById('show-login-btn').addEventListener('click', () => switchMode('login'));
 
       // Check if setup is needed via public settings or setup status
       try {
         const pub = await API.get(`/settings/public?_t=${Date.now()}`);
         if (pub && (pub.needs_setup === true || pub.needsSetup === true || pub.has_admin === false)) {
+          if (showSetupBtn) showSetupBtn.style.display = 'inline-block';
           switchMode('setup');
+        } else {
+          if (showSetupBtn) showSetupBtn.style.display = 'none';
+          switchMode('login');
         }
       } catch {
-        // Ignore if not provided
+        // Keep setup hidden if status check fails
       }
 
       loginForm.addEventListener('submit', async (e) => {
