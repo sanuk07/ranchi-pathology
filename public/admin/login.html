@@ -130,7 +130,7 @@
 
       // Check if setup is needed via public settings or setup status
       try {
-        const pub = await API.get('/settings/public');
+        const pub = await API.get(`/settings/public?_t=${Date.now()}`);
         if (pub && (pub.needs_setup === true || pub.needsSetup === true || pub.has_admin === false)) {
           switchMode('setup');
         }

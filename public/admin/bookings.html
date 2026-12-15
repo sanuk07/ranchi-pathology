@@ -182,7 +182,7 @@
     </div>
   </div>
 
-  <script src="/assets/js/components.js"></script>
+  <script src="/assets/js/components.js?v=20261215g"></script>
   <script src="/assets/js/ui.js"></script>
   <script src="/assets/js/api.js"></script>
   <script src="/assets/js/admin/admin-common.js"></script>
@@ -357,6 +357,9 @@
                   ).join('')}
                 </select>
                 <button class="btn btn-primary btn-sm" id="d-update-status-btn">Update Status</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="d-generate-invoice-btn" style="margin-left:auto;">
+                  ${Components.icon('fileText')} Generate Invoice (PDF)
+                </button>
               </div>
             </div>
 
@@ -469,6 +472,14 @@
           document.getElementById('d-update-status-btn')?.addEventListener('click', (e) => {
             const nextStatus = document.getElementById('d-status-select').value;
             updateBookingStatus(b.id, nextStatus, e.target);
+          });
+          document.getElementById('d-generate-invoice-btn')?.addEventListener('click', () => {
+            Components.generateInvoicePDF({
+              booking: b,
+              branch: data.branch || { name: b.branch_name },
+              items,
+              payment: activePayment,
+            });
           });
           document.getElementById('d-gen-qr-btn')?.addEventListener('click', async (e) => {
             const btn = e.target;

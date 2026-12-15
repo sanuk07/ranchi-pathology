@@ -416,6 +416,223 @@ const Components = (() => {
     overlay.classList.add('open');
   }
 
+  async function loadScriptOnce(src) {
+    if (document.querySelector(`script[src="${src}"]`)) {
+      if (window.jspdf) return;
+    }
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('Failed to load PDF library'));
+      document.head.appendChild(s);
+    });
+  }
+
+  function loadLogoDataUrl() {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth || 520;
+          canvas.height = img.naturalHeight || 198;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          resolve({
+            dataUrl: canvas.toDataURL('image/png'),
+            ratio: canvas.width / Math.max(1, canvas.height),
+          });
+        } catch {
+          resolve(null);
+        }
+      };
+      img.onerror = () => resolve(null);
+      img.src = '/assets/images/logo.png?v=20261215e';
+    });
+  }
+
+  async function generateInvoicePDF({ booking, branch = {}, items = [], payment = null } = {}) {
+    if (!booking || !booking.booking_id) {
+      if (window.UI && UI.toast) UI.toast('Booking details unavailable for invoice.', 'error');
+      return;
+    }
+
+    const fmtRs = (n) => `Rs. ${Number(n || 0).toFixed(2)}`;
+    const labName = getLabLabel(booking.selected_lab);
+    const branchName = branch.name || booking.branch_name || 'Ranchi Pathology';
+    const branchAddr = [branch.address, branch.city].filter(Boolean).join(', ') || 'Jharkhand';
+    const payStatus = String(booking.payment_status || payment?.status || 'pending').toUpperCase();
+    const invNo = `INV-${booking.booking_id}`;
+    const todayStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+
+    try {
+      await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+      const jsPDF = window.jspdf && window.jspdf.jsPDF;
+      if (!jsPDF) throw new Error('jsPDF unavailable');
+
+      const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+      const pageW = doc.internal.pageSize.getWidth();
+      const margin = 40;
+      let y = 36;
+
+      // Logo
+      const logo = await loadLogoDataUrl();
+      if (logo && logo.dataUrl) {
+        const logoH = 48;
+        const logoW = Math.min(180, logoH * logo.ratio);
+        doc.addImage(logo.dataUrl, 'PNG', margin, y, logoW, logoH);
+      } else {
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(18);
+        doc.setTextColor(0, 62, 151);
+        doc.text('Ranchi Pathology', margin, y + 26);
+      }
+
+      // Invoice Header Right
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(18);
+      doc.setTextColor(0, 62, 151);
+      doc.text('DIAGNOSTIC INVOICE', pageW - margin, y + 16, { align: 'right' });
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      doc.setTextColor(67, 70, 83);
+      doc.text(`Invoice No: ${invNo}`, pageW - margin, y + 32, { align: 'right' });
+      doc.text(`Date: ${todayStr}`, pageW - margin, y + 45, { align: 'right' });
+      doc.text(`Payment: ${payStatus}`, pageW - margin, y + 58, { align: 'right' });
+
+      y += 74;
+      doc.setDrawColor(0, 62, 151);
+      doc.setLineWidth(1.5);
+      doc.line(margin, y, pageW - margin, y);
+      y += 18;
+
+      // Patient & Branch Columns
+      doc.setFillColor(239, 244, 255);
+      doc.roundedRect(margin, y, pageW - margin * 2, 84, 6, 6, 'F');
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9);
+      doc.setTextColor(0, 62, 151);
+      doc.text('BILLED TO / PATIENT', margin + 12, y + 16);
+      doc.text('DIAGNOSTIC CENTER & LAB', margin + 275, y + 16);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      doc.setTextColor(4, 28, 54);
+      const ageGender = [booking.patient_age ? `${booking.patient_age}y` : '', booking.patient_gender || ''].filter(Boolean).join(', ');
+      doc.text(`${booking.patient_name || 'Patient'}${ageGender ? ` (${ageGender})` : ''}`, margin + 12, y + 32);
+      doc.text(`Phone: ${booking.patient_phone || '—'}`, margin + 12, y + 46);
+      doc.text(`Booking ID: ${booking.booking_id}`, margin + 12, y + 60);
+      doc.text(`Appt: ${booking.appointment_date || ''} ${booking.appointment_time || ''}`, margin + 12, y + 74);
+
+      doc.text(branchName, margin + 275, y + 32);
+      doc.text(branchAddr.slice(0, 42), margin + 275, y + 46);
+      doc.text(`Testing & Report Lab: ${labName}`, margin + 275, y + 60);
+      doc.text(`Mode: ${booking.appointment_type === 'home_collection' ? 'Home Collection' : 'Branch Visit'}`, margin + 275, y + 74);
+
+      y += 104;
+
+      // Table Header
+      doc.setFillColor(0, 62, 151);
+      doc.rect(margin, y, pageW - margin * 2, 24, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9);
+      doc.setTextColor(255, 255, 255);
+      doc.text('#', margin + 8, y + 15);
+      doc.text('Test / Package', margin + 30, y + 15);
+      doc.text('Type', margin + 290, y + 15);
+      doc.text('Price', pageW - margin - 130, y + 15, { align: 'right' });
+      doc.text('Disc.', pageW - margin - 70, y + 15, { align: 'right' });
+      doc.text('Amount', pageW - margin - 8, y + 15, { align: 'right' });
+      y += 24;
+
+      // Table Rows
+      const safeItems = Array.isArray(items) && items.length
+        ? items
+        : [{ item_name: 'Diagnostic Services', item_type: 'test', unit_price: booking.subtotal || booking.total_amount || 0, discount: 0, total_price: booking.subtotal || booking.total_amount || 0 }];
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      doc.setTextColor(4, 28, 54);
+      safeItems.forEach((it, idx) => {
+        if (y > 720) {
+          doc.addPage();
+          y = 40;
+        }
+        if (idx % 2 === 1) {
+          doc.setFillColor(248, 249, 255);
+          doc.rect(margin, y, pageW - margin * 2, 22, 'F');
+        }
+        const name = String(it.item_name || it.name || 'Item').slice(0, 46);
+        const typeLabel = it.item_type === 'package' ? 'Package' : 'Lab Test';
+        const unitP = Number(it.unit_price ?? it.total_price ?? 0);
+        const discP = Number(it.discount ?? 0);
+        const netP = Number(it.total_price ?? unitP);
+
+        doc.text(String(idx + 1), margin + 8, y + 15);
+        doc.text(name, margin + 30, y + 15);
+        doc.text(typeLabel, margin + 290, y + 15);
+        doc.text(fmtRs(unitP), pageW - margin - 130, y + 15, { align: 'right' });
+        doc.text(discP > 0 ? `-${fmtRs(discP)}` : '-', pageW - margin - 70, y + 15, { align: 'right' });
+        doc.text(fmtRs(netP), pageW - margin - 8, y + 15, { align: 'right' });
+        y += 22;
+      });
+
+      y += 14;
+      const boxX = pageW - margin - 220;
+      const subtotal = Number(booking.subtotal ?? booking.total_amount ?? 0);
+      const homeChg = Number(booking.home_collection_charge ?? 0);
+      const discAmt = Number(booking.discount_amount ?? 0);
+      const totalAmt = Number(booking.total_amount ?? subtotal + homeChg - discAmt);
+
+      doc.setFontSize(9.5);
+      doc.setTextColor(67, 70, 83);
+      doc.text('Subtotal:', boxX, y);
+      doc.text(fmtRs(subtotal), pageW - margin, y, { align: 'right' });
+      y += 16;
+      doc.text('Home Collection:', boxX, y);
+      doc.text(homeChg > 0 ? fmtRs(homeChg) : 'FREE', pageW - margin, y, { align: 'right' });
+      y += 16;
+      if (discAmt > 0) {
+        doc.setTextColor(16, 125, 72);
+        doc.text(`Coupon (${booking.coupon_code || 'DISCOUNT'}):`, boxX, y);
+        doc.text(`-${fmtRs(discAmt)}`, pageW - margin, y, { align: 'right' });
+        y += 16;
+      }
+
+      doc.setDrawColor(195, 198, 213);
+      doc.line(boxX, y, pageW - margin, y);
+      y += 18;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.setTextColor(0, 62, 151);
+      doc.text('Total Amount:', boxX, y);
+      doc.text(fmtRs(totalAmt), pageW - margin, y, { align: 'right' });
+
+      // Footer
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(115, 119, 132);
+      doc.text('This is a computer-generated invoice from Ranchi Pathology. Thank you for choosing us.', pageW / 2, 800, { align: 'center' });
+
+      doc.save(`Ranchi-Pathology-Invoice-${booking.booking_id}.pdf`);
+      if (window.UI && UI.toast) UI.toast('Invoice PDF downloaded!', 'success');
+    } catch (err) {
+      // Printable fallback if CDN blocked
+      const win = window.open('', '_blank', 'width=800,height=900');
+      if (!win) {
+        if (window.UI && UI.toast) UI.toast(err.message || 'Could not generate PDF invoice', 'error');
+        return;
+      }
+      win.document.write(`<!DOCTYPE html><html><head><title>${invNo}</title><style>body{font-family:Arial,sans-serif;padding:32px;color:#041c36;}table{width:100%;border-collapse:collapse;margin-top:20px;}th,td{border:1px solid #d3e4ff;padding:8px;text-align:left;font-size:13px;}th{background:#003e97;color:#fff;}</style></head><body><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #003e97;padding-bottom:14px;"><img src="/assets/images/logo.png?v=20261215e" style="height:54px;"><div><h2 style="margin:0;color:#003e97;">DIAGNOSTIC INVOICE</h2><div>${invNo} · ${todayStr}</div></div></div><p><strong>Patient:</strong> ${booking.patient_name || ''} (${booking.patient_phone || ''})<br><strong>Branch:</strong> ${branchName} · <strong>Lab:</strong> ${labName}</p><table><thead><tr><th>Item</th><th>Type</th><th>Amount</th></tr></thead><tbody>${(items || []).map(i => `<tr><td>${i.item_name || i.name}</td><td>${i.item_type || 'test'}</td><td>${fmtRs(i.total_price || 0)}</td></tr>`).join('')}</tbody></table><h3 style="text-align:right;color:#003e97;">Total: ${fmtRs(booking.total_amount || 0)}</h3><script>window.onload=()=>window.print();<\/script></body></html>`);
+      win.document.close();
+    }
+  }
+
   return {
     logoSVG,
     icon,
@@ -430,6 +647,7 @@ const Components = (() => {
     getLabPrice,
     renderLabSelector,
     openItemDetailsModal,
+    generateInvoicePDF,
   };
 })();
 window.Components = Components;

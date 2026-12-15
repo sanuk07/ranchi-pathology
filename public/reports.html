@@ -7,7 +7,7 @@
   <meta name="description" content="Access and download your verified medical laboratory test reports securely online using your booking ID and mobile number or tracking token with Ranchi Pathology.">
   <meta property="og:title" content="Download Diagnostic Reports — Ranchi Pathology">
   <meta property="og:description" content="Secure, authenticated online access to diagnostic and pathology reports with Ranchi Pathology.">
-  <link rel="stylesheet" href="/assets/css/design-system.css">
+  <link rel="stylesheet" href="/assets/css/design-system.css?v=20261215f">
   <style>
     .page-content {
       padding-top: 88px;
@@ -406,8 +406,12 @@
               <span id="branch-display">Branch: —</span>
             </div>
           </div>
-          <div style="display:flex; align-items:center; gap:var(--space-2);">
+          <div style="display:flex; align-items:center; gap:var(--space-2); flex-wrap:wrap;">
             <span id="overall-status-badge" class="badge badge-green">Verified Access</span>
+            <button type="button" id="btn-reports-invoice" class="btn btn-primary btn-sm" style="display:none;">
+              <span class="icon-slot" data-icon="fileText"></span>
+              <span>Download Invoice (PDF)</span>
+            </button>
             <button type="button" class="btn btn-secondary btn-sm" onclick="clearSession();">
               <span class="icon-slot" data-icon="logout"></span>
               <span>Clear Session</span>
@@ -486,7 +490,7 @@
   <div id="footer"></div>
 
   <!-- Shared Scripts -->
-  <script src="/assets/js/components.js"></script>
+  <script src="/assets/js/components.js?v=20261215g"></script>
   <script src="/assets/js/ui.js"></script>
   <script src="/assets/js/api.js"></script>
 
@@ -739,11 +743,22 @@
       }
 
       document.getElementById('report-count-badge').textContent = `${allReports.length} ${allReports.length === 1 ? 'Report' : 'Reports'}`;
+      const rptInvBtn = document.getElementById('btn-reports-invoice');
 
       if (allReports.length === 0) {
+        if (rptInvBtn) rptInvBtn.style.display = 'none';
         noReportsYet.style.display = 'block';
         reportsContainer.style.display = 'none';
       } else {
+        if (rptInvBtn) {
+          rptInvBtn.style.display = 'inline-flex';
+          rptInvBtn.onclick = () => Components.generateInvoicePDF({
+            booking,
+            branch: data.branch || {},
+            items: data.items || booking.items || [],
+            payment: data.payment || null,
+          });
+        }
         noReportsYet.style.display = 'none';
         reportsContainer.style.display = 'grid';
 

@@ -7,7 +7,7 @@
   <meta name="description" content="Track your diagnostic test booking, sample collection progress, lab analysis status, and pathology report availability in real time with Ranchi Pathology.">
   <meta property="og:title" content="Track Booking Status — Ranchi Pathology">
   <meta property="og:description" content="Real-time tracking of pathology test bookings, sample collection, lab testing, and medical reports.">
-  <link rel="stylesheet" href="/assets/css/design-system.css">
+  <link rel="stylesheet" href="/assets/css/design-system.css?v=20261215f">
   <style>
     .page-content {
       padding-top: 88px;
@@ -762,6 +762,14 @@
               <span>Payment Completed &amp; Verified. Thank you!</span>
             </div>
 
+            <!-- Download Invoice (shown after report released) -->
+            <div id="billing-invoice-wrap" style="display:none; margin-top:var(--space-4); padding-top:var(--space-4); border-top:1px solid rgba(20,99,197,0.12);">
+              <button type="button" id="res-download-invoice-btn" class="btn btn-primary btn-block">
+                <span class="icon-slot" data-icon="fileText"></span>
+                <span>Download Invoice (PDF)</span>
+              </button>
+            </div>
+
           </div>
 
         </div>
@@ -805,7 +813,7 @@
   <div id="footer"></div>
 
   <!-- Shared Scripts -->
-  <script src="/assets/js/components.js"></script>
+  <script src="/assets/js/components.js?v=20261215g"></script>
   <script src="/assets/js/ui.js"></script>
   <script src="/assets/js/api.js"></script>
 
@@ -1140,15 +1148,34 @@
       // 2. Report Ready Callout & Links
       const reportReadyCallout = document.getElementById('report-ready-callout');
       const downloadBtn = document.getElementById('res-download-report-btn');
+      const invoiceWrap = document.getElementById('billing-invoice-wrap');
+      const invoiceBtn = document.getElementById('res-download-invoice-btn');
       const reportUrl = data.reportUrl || (reports.length > 0 && (reports[0].download_url || `/api/reports/${reports[0].id}/download?token=${encodeURIComponent(currentToken)}`));
       
-      const isReportAvailable = (booking.report_status === 'ready' || bStatus === 'completed' || reports.some(r => r.is_available == 1)) && reportUrl;
+      const isReportAvailable = booking.report_status === 'ready' || booking.report_status === 'released' || bStatus === 'completed' || reports.some(r => r.is_available == 1);
       
       if (isReportAvailable && !isCancelled) {
         reportReadyCallout.style.display = 'flex';
-        downloadBtn.href = reportUrl;
+        downloadBtn.style.display = 'inline-flex';
+        if (reportUrl) {
+          downloadBtn.href = reportUrl;
+          downloadBtn.target = '_blank';
+        } else {
+          downloadBtn.href = `/reports.html?booking=${encodeURIComponent(booking.booking_id || '')}`;
+          downloadBtn.removeAttribute('target');
+        }
+        if (invoiceWrap) invoiceWrap.style.display = 'block';
+        if (invoiceBtn) {
+          invoiceBtn.onclick = () => Components.generateInvoicePDF({
+            booking,
+            branch: data.branch || {},
+            items: data.items || booking.items || [],
+            payment: data.payment || null,
+          });
+        }
       } else {
         reportReadyCallout.style.display = 'none';
+        if (invoiceWrap) invoiceWrap.style.display = 'none';
       }
 
       // 3. Vertical Timeline Calculation
