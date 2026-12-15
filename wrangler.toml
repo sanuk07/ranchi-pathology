@@ -7,7 +7,7 @@ directory = "./public"
 binding = "ASSETS"
 
 [vars]
-ENVIRONMENT = "demo"
+ENVIRONMENT = "production"
 APP_NAME = "Ranchi Pathology"
 TIMEZONE = "Asia/Kolkata"
 CURRENCY = "INR"

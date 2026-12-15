@@ -1174,6 +1174,18 @@ body {
 .cart-summary-bar, .floating-booking-bar {
   bottom: calc(86px + env(safe-area-inset-bottom, 0px)) !important;
 }
+.cart-summary-bar:not(.visible) {
+  transform: translateY(calc(100% + 120px)) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+.cart-summary-bar.visible {
+  transform: translateY(0) !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  visibility: visible !important;
+}
 
 /* ─── Testing Lab Selector (Shared) ─── */
 .lab-selector-box {
