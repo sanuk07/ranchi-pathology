@@ -211,9 +211,9 @@ const Components = (() => {
 
   /* ─── Shared Testing Lab Helpers ─── */
   const LAB_OPTIONS = [
-    { key: 'ranchi_pathology', label: 'Ranchi Pathology', logo: '/assets/images/logo.png' },
-    { key: 'thyrocare', label: 'Thyrocare', logo: '/assets/images/thyrocare-logo.png' },
-    { key: 'lal_pathlabs', label: 'Dr Lal PathLabs', logo: '/assets/images/lal-pathlabs-logo.png' },
+    { key: 'ranchi_pathology', label: 'Ranchi Pathology', logo: '/assets/images/logo.png?v=20261215e' },
+    { key: 'thyrocare', label: 'Thyrocare', logo: '/assets/images/thyrocare-logo.png?v=20261215e' },
+    { key: 'lal_pathlabs', label: 'Dr Lal PathLabs', logo: '/assets/images/lal-pathlabs-logo.png?v=20261215e' },
   ];
 
   function getSelectedLab() {
