@@ -54,8 +54,18 @@
               <input type="number" id="p-orig-price" class="form-input" min="0" step="0.01" required>
             </div>
             <div class="form-group">
-              <label class="form-label" for="p-offer-price">Offer Price (₹) *</label>
+              <label class="form-label" for="p-offer-price">Ranchi Pathology Offer Price (₹) *</label>
               <input type="number" id="p-offer-price" class="form-input" min="0" step="0.01" required>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="p-thyrocare-price">Thyrocare Price (₹)</label>
+              <input type="number" id="p-thyrocare-price" class="form-input" min="0" step="0.01" placeholder="Optional partner lab price">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="p-lalpath-price">Dr Lal PathLabs Price (₹)</label>
+              <input type="number" id="p-lalpath-price" class="form-input" min="0" step="0.01" placeholder="Optional partner lab price">
             </div>
           </div>
           <div class="form-group">
@@ -175,11 +185,18 @@
                   <span class="badge ${p.is_active ? 'badge-green' : 'badge-gray'}">${p.is_active ? 'Active' : 'Inactive'}</span>
                 </div>
                 <p style="font-size:var(--fs-sm);color:var(--muted);margin-bottom:12px">${UI.escapeHtml(p.description || '')}</p>
-                <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+                <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px">
                   <span class="price">${UI.formatCurrency(p.offer_price)}</span>
                   <span class="price-original">${UI.formatCurrency(p.original_price)}</span>
                   ${discountPct > 0 ? `<span class="price-discount">${discountPct}% OFF</span>` : ''}
                 </div>
+                ${(p.thyrocare_price != null || p.lalpath_price != null) ? `
+                  <div style="font-size:11px;color:var(--muted);margin-bottom:10px">
+                    ${p.thyrocare_price != null ? `Thyrocare: <strong>${UI.formatCurrency(p.thyrocare_price)}</strong>` : ''}
+                    ${p.thyrocare_price != null && p.lalpath_price != null ? ' · ' : ''}
+                    ${p.lalpath_price != null ? `Lal PathLabs: <strong>${UI.formatCurrency(p.lalpath_price)}</strong>` : ''}
+                  </div>
+                ` : ''}
                 <div style="font-size:var(--fs-xs);color:var(--dark-text)">
                   <strong>${tests.length || p.test_count || 0} Tests Included</strong>
                   ${tests.length ? `<div style="color:var(--muted);margin-top:4px">${tests.slice(0, 4).map(t => UI.escapeHtml(t.name || t)).join(', ')}${tests.length > 4 ? ` +${tests.length - 4} more` : ''}</div>` : ''}
@@ -187,9 +204,10 @@
               </div>
               <div style="display:flex;gap:8px;padding-top:12px;border-top:1px solid rgba(20,99,197,0.08)">
                 <button class="btn btn-secondary btn-sm edit-pkg-btn" data-id="${p.id}" style="flex:1">Edit</button>
-                <button class="btn btn-sm ${p.is_active ? 'btn-danger' : 'btn-success'} toggle-pkg-btn" data-id="${p.id}">
+                <button class="btn btn-sm ${p.is_active ? 'btn-secondary' : 'btn-success'} toggle-pkg-btn" data-id="${p.id}">
                   ${p.is_active ? 'Deactivate' : 'Activate'}
                 </button>
+                <button class="btn btn-sm btn-danger delete-pkg-btn" data-id="${p.id}" title="Delete permanently">${Components.icon('trash')}</button>
               </div>
             </div>
           `;
@@ -200,6 +218,9 @@
         });
         grid.querySelectorAll('.toggle-pkg-btn').forEach(btn => {
           btn.addEventListener('click', () => togglePkgActive(btn.dataset.id, btn));
+        });
+        grid.querySelectorAll('.delete-pkg-btn').forEach(btn => {
+          btn.addEventListener('click', () => deletePkgPermanent(btn.dataset.id, btn));
         });
       }
 
@@ -224,6 +245,8 @@
           document.getElementById('p-desc').value = pkg.description || '';
           document.getElementById('p-orig-price').value = pkg.original_price ?? '';
           document.getElementById('p-offer-price').value = pkg.offer_price ?? '';
+          document.getElementById('p-thyrocare-price').value = pkg.thyrocare_price ?? '';
+          document.getElementById('p-lalpath-price').value = pkg.lalpath_price ?? '';
           document.getElementById('p-home').checked = pkg.home_collection_available !== 0;
           document.getElementById('p-active').checked = pkg.is_active !== 0;
 
@@ -262,6 +285,23 @@
         }, 'Update Package');
       }
 
+      function deletePkgPermanent(id, btn) {
+        const pkg = allPackages.find(x => String(x.id) === String(id));
+        if (!pkg) return;
+        UI.confirm(`Permanently delete package "${pkg.name}"? This cannot be undone.`, async () => {
+          UI.setButtonLoading(btn, true);
+          try {
+            await API.del(`/admin/packages/${id}`);
+            UI.toast('Package deleted permanently', 'success');
+            await loadPackages();
+          } catch (err) {
+            UI.toast(err.message || 'Failed to delete package', 'error');
+          } finally {
+            UI.setButtonLoading(btn, false);
+          }
+        }, 'Delete Package');
+      }
+
       document.addEventListener('DOMContentLoaded', async () => {
         await AdminCommon.init({
           page: 'packages',
@@ -283,11 +323,16 @@
           const offer = Number(document.getElementById('p-offer-price').value);
           const discount_percent = orig > 0 ? Math.round(((orig - offer) / orig) * 100) : 0;
 
+          const thyroVal = document.getElementById('p-thyrocare-price').value;
+          const lalVal = document.getElementById('p-lalpath-price').value;
+
           const payload = {
             name: document.getElementById('p-name').value.trim(),
             description: document.getElementById('p-desc').value.trim(),
             original_price: orig,
             offer_price: offer,
+            thyrocare_price: thyroVal !== '' ? Number(thyroVal) : null,
+            lalpath_price: lalVal !== '' ? Number(lalVal) : null,
             discount_percent,
             test_ids: Array.from(selectedTestIds).map(Number),
             branch_ids: Array.from(document.querySelectorAll('input[name="p-branch"]:checked')).map(cb => Number(cb.value)),

@@ -104,7 +104,7 @@
           </div>
           <div class="form-grid-3">
             <div class="form-group">
-              <label class="form-label" for="t-price">Price (₹) *</label>
+              <label class="form-label" for="t-price">Ranchi Pathology Price (₹) *</label>
               <input type="number" id="t-price" class="form-input" min="0" step="0.01" required>
             </div>
             <div class="form-group">
@@ -114,6 +114,16 @@
             <div class="form-group">
               <label class="form-label" for="t-report-time">Report Time *</label>
               <input type="text" id="t-report-time" class="form-input" value="24 hours" required>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="t-thyrocare-price">Thyrocare Price (₹)</label>
+              <input type="number" id="t-thyrocare-price" class="form-input" min="0" step="0.01" placeholder="Optional partner lab price">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="t-lalpath-price">Dr Lal PathLabs Price (₹)</label>
+              <input type="number" id="t-lalpath-price" class="form-input" min="0" step="0.01" placeholder="Optional partner lab price">
             </div>
           </div>
           <div class="form-grid-3">
@@ -281,6 +291,11 @@
             <td><span class="badge badge-blue">${UI.escapeHtml(getCategoryName(t))}</span></td>
             <td>
               ${t.discounted_price ? `<span class="price-original">${UI.formatCurrency(t.price)}</span><strong>${UI.formatCurrency(t.discounted_price)}</strong>` : `<strong>${UI.formatCurrency(t.price)}</strong>`}
+              <div style="font-size:11px;color:var(--muted);margin-top:2px">
+                ${t.thyrocare_price != null ? `Thyrocare: ${UI.formatCurrency(t.thyrocare_price)}` : ''}
+                ${t.thyrocare_price != null && t.lalpath_price != null ? ' · ' : ''}
+                ${t.lalpath_price != null ? `Lal: ${UI.formatCurrency(t.lalpath_price)}` : ''}
+              </div>
             </td>
             <td>
               <div>${UI.escapeHtml(t.sample_type || 'Blood')}</div>
@@ -296,6 +311,7 @@
                 <button class="btn btn-sm ${t.is_active ? 'btn-secondary' : 'btn-success'} toggle-test-btn" data-id="${t.id}">
                   ${t.is_active ? 'Deactivate' : 'Activate'}
                 </button>
+                <button class="icon-btn delete-test-btn" data-id="${t.id}" title="Delete permanently" style="color:var(--danger);">${Components.icon('trash')}</button>
               </div>
             </td>
           </tr>
@@ -311,16 +327,18 @@
               <span class="badge ${t.is_active ? 'badge-green' : 'badge-gray'}">${t.is_active ? 'Active' : 'Inactive'}</span>
             </div>
             <div class="data-card-meta">
-              <div>Price<strong>${UI.formatCurrency(t.discounted_price || t.price)}</strong></div>
+              <div>Ranchi Path<strong>${UI.formatCurrency(t.discounted_price || t.price)}</strong></div>
+              ${t.thyrocare_price != null ? `<div>Thyrocare<strong>${UI.formatCurrency(t.thyrocare_price)}</strong></div>` : ''}
+              ${t.lalpath_price != null ? `<div>Lal PathLabs<strong>${UI.formatCurrency(t.lalpath_price)}</strong></div>` : ''}
               <div>Sample<strong>${UI.escapeHtml(t.sample_type || 'Blood')}</strong></div>
-              <div>Fasting<strong>${t.fasting_required ? `Yes (${t.fasting_hours || 8}h)` : 'No'}</strong></div>
               <div>Report<strong>${UI.escapeHtml(t.report_time || '24 hours')}</strong></div>
             </div>
             <div class="data-card-actions">
               <button class="btn btn-secondary btn-sm edit-test-btn" data-id="${t.id}">Edit</button>
-              <button class="btn btn-sm ${t.is_active ? 'btn-danger' : 'btn-success'} toggle-test-btn" data-id="${t.id}">
+              <button class="btn btn-sm ${t.is_active ? 'btn-secondary' : 'btn-success'} toggle-test-btn" data-id="${t.id}">
                 ${t.is_active ? 'Deactivate' : 'Activate'}
               </button>
+              <button class="btn btn-sm btn-danger delete-test-btn" data-id="${t.id}">Delete</button>
             </div>
           </div>
         `).join('');
@@ -330,6 +348,9 @@
         });
         document.querySelectorAll('.toggle-test-btn').forEach(btn => {
           btn.addEventListener('click', () => toggleTestActive(btn.dataset.id, btn));
+        });
+        document.querySelectorAll('.delete-test-btn').forEach(btn => {
+          btn.addEventListener('click', () => deleteTestPermanent(btn.dataset.id, btn));
         });
       }
 
@@ -355,6 +376,8 @@
           document.getElementById('t-desc').value = test.description || '';
           document.getElementById('t-price').value = test.price ?? '';
           document.getElementById('t-discount-price').value = test.discounted_price ?? '';
+          document.getElementById('t-thyrocare-price').value = test.thyrocare_price ?? '';
+          document.getElementById('t-lalpath-price').value = test.lalpath_price ?? '';
           document.getElementById('t-report-time').value = test.report_time || '24 hours';
           document.getElementById('t-sample').value = test.sample_type || 'Blood';
           document.getElementById('t-fasting').checked = !!test.fasting_required;
@@ -401,6 +424,23 @@
         }, 'Confirm Status Change');
       }
 
+      async function deleteTestPermanent(id, btn) {
+        const test = allTests.find(x => String(x.id) === String(id));
+        if (!test) return;
+        UI.confirm(`Permanently delete test "${test.name}"? This cannot be undone.`, async () => {
+          UI.setButtonLoading(btn, true);
+          try {
+            await API.del(`/admin/tests/${id}`);
+            UI.toast('Test deleted permanently', 'success');
+            await loadTests();
+          } catch (err) {
+            UI.toast(err.message || 'Failed to delete test', 'error');
+          } finally {
+            UI.setButtonLoading(btn, false);
+          }
+        }, 'Delete Test');
+      }
+
       document.addEventListener('DOMContentLoaded', async () => {
         await AdminCommon.init({
           page: 'tests',
@@ -425,6 +465,8 @@
           const id = document.getElementById('t-id').value;
           const branch_ids = Array.from(document.querySelectorAll('input[name="t-branch"]:checked')).map(cb => Number(cb.value));
           const discountVal = document.getElementById('t-discount-price').value;
+          const thyrocareVal = document.getElementById('t-thyrocare-price').value;
+          const lalpathVal = document.getElementById('t-lalpath-price').value;
           const fastingHoursVal = document.getElementById('t-fasting-hours').value;
 
           const payload = {
@@ -434,6 +476,8 @@
             description: document.getElementById('t-desc').value.trim(),
             price: Number(document.getElementById('t-price').value),
             discounted_price: discountVal !== '' ? Number(discountVal) : null,
+            thyrocare_price: thyrocareVal !== '' ? Number(thyrocareVal) : null,
+            lalpath_price: lalpathVal !== '' ? Number(lalpathVal) : null,
             sample_type: document.getElementById('t-sample').value,
             fasting_required: document.getElementById('t-fasting').checked ? 1 : 0,
             fasting_hours: fastingHoursVal !== '' ? Number(fastingHoursVal) : null,

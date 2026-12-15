@@ -3,7 +3,7 @@
 // =====================================================
 
 import { authMiddleware } from '../utils/auth.js';
-import { jsonResponse, errorResponse, parseBody, validateRequired, sanitizeString } from '../utils/helpers.js';
+import { jsonResponse, errorResponse, parseBody, validateRequired, sanitizeString, ensureLabSchema } from '../utils/helpers.js';
 
 export async function handlePackageRoutes(request, env, path, method, origin) {
   if (path === '/api/packages' && method === 'GET') {
@@ -20,10 +20,14 @@ export async function handlePackageRoutes(request, env, path, method, origin) {
   if (adminPkgMatch && method === 'PUT') {
     return updatePackage(adminPkgMatch[1], request, env, origin);
   }
+  if (adminPkgMatch && method === 'DELETE') {
+    return deletePackage(adminPkgMatch[1], request, env, origin);
+  }
   return null;
 }
 
 async function listPackages(request, env, origin) {
+  await ensureLabSchema(env.DB);
   const url = new URL(request.url);
   const branchId = url.searchParams.get('branch_id')?.trim() || '';
   const includeInactive = url.searchParams.get('include_inactive') === '1';
@@ -61,7 +65,7 @@ async function listPackages(request, env, origin) {
     `SELECT pt.package_id, t.id, t.test_code, t.name, t.price, t.discounted_price, t.sample_type, t.report_time
      FROM package_tests pt
      INNER JOIN tests t ON pt.test_id = t.id
-     WHERE pt.package_id IN (${placeholders})
+     WHERE pt.package_id IN (${placeholders}) ${isAdmin ? '' : 'AND t.is_active = 1'}
      ORDER BY t.name ASC`
   ).bind(...pkgIds).all();
 
@@ -109,6 +113,7 @@ async function getPackageById(id, env, origin) {
 }
 
 async function createPackage(request, env, origin) {
+  await ensureLabSchema(env.DB);
   const { admin, error } = await authMiddleware(request, env);
   if (error || !admin) return errorResponse(error || 'Unauthorized', 401, origin);
 
@@ -122,9 +127,21 @@ async function createPackage(request, env, origin) {
   const slug = sanitizeString(body.slug || name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const originalPrice = Number(body.original_price);
   const offerPrice = Number(body.offer_price);
+  const thyrocarePrice = body.thyrocare_price !== undefined && body.thyrocare_price !== null && body.thyrocare_price !== ''
+    ? Number(body.thyrocare_price)
+    : null;
+  const lalpathPrice = body.lalpath_price !== undefined && body.lalpath_price !== null && body.lalpath_price !== ''
+    ? Number(body.lalpath_price)
+    : null;
 
   if (isNaN(originalPrice) || originalPrice < 0 || isNaN(offerPrice) || offerPrice < 0 || offerPrice > originalPrice) {
     return errorResponse('Invalid package pricing', 400, origin);
+  }
+  if (thyrocarePrice !== null && (isNaN(thyrocarePrice) || thyrocarePrice < 0)) {
+    return errorResponse('Invalid Thyrocare price', 400, origin);
+  }
+  if (lalpathPrice !== null && (isNaN(lalpathPrice) || lalpathPrice < 0)) {
+    return errorResponse('Invalid Dr Lal PathLabs price', 400, origin);
   }
 
   const discountPercent = body.discount_percent !== undefined
@@ -137,8 +154,9 @@ async function createPackage(request, env, origin) {
   const result = await env.DB.prepare(
     `INSERT INTO packages (
       name, slug, description, image_url, original_price, offer_price,
+      thyrocare_price, lalpath_price,
       discount_percent, home_collection_available, validity_days, is_active, sort_order
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   ).bind(
     name,
     slug,
@@ -146,6 +164,8 @@ async function createPackage(request, env, origin) {
     body.image_url ? sanitizeString(body.image_url) : null,
     originalPrice,
     offerPrice,
+    thyrocarePrice,
+    lalpathPrice,
     discountPercent,
     body.home_collection_available === undefined ? 1 : (body.home_collection_available ? 1 : 0),
     body.validity_days ? Number(body.validity_days) : null,
@@ -184,6 +204,7 @@ async function createPackage(request, env, origin) {
 }
 
 async function updatePackage(id, request, env, origin) {
+  await ensureLabSchema(env.DB);
   const { admin, error } = await authMiddleware(request, env);
   if (error || !admin) return errorResponse(error || 'Unauthorized', 401, origin);
 
@@ -200,9 +221,21 @@ async function updatePackage(id, request, env, origin) {
     : existing.slug;
   const originalPrice = body.original_price !== undefined ? Number(body.original_price) : existing.original_price;
   const offerPrice = body.offer_price !== undefined ? Number(body.offer_price) : existing.offer_price;
+  const thyrocarePrice = body.thyrocare_price !== undefined
+    ? (body.thyrocare_price === null || body.thyrocare_price === '' ? null : Number(body.thyrocare_price))
+    : existing.thyrocare_price;
+  const lalpathPrice = body.lalpath_price !== undefined
+    ? (body.lalpath_price === null || body.lalpath_price === '' ? null : Number(body.lalpath_price))
+    : existing.lalpath_price;
 
   if (isNaN(originalPrice) || originalPrice < 0 || isNaN(offerPrice) || offerPrice < 0 || offerPrice > originalPrice) {
     return errorResponse('Invalid package pricing', 400, origin);
+  }
+  if (thyrocarePrice !== null && (isNaN(thyrocarePrice) || thyrocarePrice < 0)) {
+    return errorResponse('Invalid Thyrocare price', 400, origin);
+  }
+  if (lalpathPrice !== null && (isNaN(lalpathPrice) || lalpathPrice < 0)) {
+    return errorResponse('Invalid Dr Lal PathLabs price', 400, origin);
   }
 
   const discountPercent = body.discount_percent !== undefined
@@ -212,6 +245,7 @@ async function updatePackage(id, request, env, origin) {
   await env.DB.prepare(
     `UPDATE packages SET
       name = ?, slug = ?, description = ?, image_url = ?, original_price = ?, offer_price = ?,
+      thyrocare_price = ?, lalpath_price = ?,
       discount_percent = ?, home_collection_available = ?, validity_days = ?, is_active = ?,
       sort_order = ?, updated_at = datetime('now')
      WHERE id = ?`
@@ -222,6 +256,8 @@ async function updatePackage(id, request, env, origin) {
     body.image_url !== undefined ? (body.image_url ? sanitizeString(body.image_url) : null) : existing.image_url,
     originalPrice,
     offerPrice,
+    thyrocarePrice,
+    lalpathPrice,
     discountPercent,
     body.home_collection_available !== undefined ? (body.home_collection_available ? 1 : 0) : existing.home_collection_available,
     body.validity_days !== undefined ? (body.validity_days ? Number(body.validity_days) : null) : existing.validity_days,
@@ -258,4 +294,28 @@ async function updatePackage(id, request, env, origin) {
 
   const updated = await env.DB.prepare('SELECT * FROM packages WHERE id = ?').bind(packageId).first();
   return jsonResponse({ package: updated }, 200, origin);
+}
+
+async function deletePackage(id, request, env, origin) {
+  await ensureLabSchema(env.DB);
+  const { admin, error } = await authMiddleware(request, env);
+  if (error || !admin) return errorResponse(error || 'Unauthorized', 401, origin);
+
+  const packageId = Number(id);
+  const existing = await env.DB.prepare('SELECT * FROM packages WHERE id = ?').bind(packageId).first();
+  if (!existing) return errorResponse('Package not found', 404, origin);
+
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM package_tests WHERE package_id = ?').bind(packageId),
+    env.DB.prepare('DELETE FROM package_branches WHERE package_id = ?').bind(packageId),
+    env.DB.prepare('DELETE FROM packages WHERE id = ?').bind(packageId),
+  ]);
+
+  const ip = request.headers.get('CF-Connecting-IP') || null;
+  await env.DB.prepare(
+    `INSERT INTO audit_logs (admin_id, action, entity_type, entity_id, old_value, ip_address)
+     VALUES (?, 'delete_package', 'package', ?, ?, ?)`
+  ).bind(admin.id, packageId, JSON.stringify({ name: existing.name }), ip).run();
+
+  return jsonResponse({ message: 'Package deleted permanently', id: packageId }, 200, origin);
 }

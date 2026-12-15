@@ -7,20 +7,89 @@
   <meta name="description" content="Book diagnostic lab tests and health checkup packages online at Ranchi Pathology. Choose branch visit or home sample collection across Chandwa, Lohardaga, and Ranchi.">
   <meta property="og:title" content="Book a Diagnostic Test — Ranchi Pathology">
   <meta property="og:description" content="Easy multi-step online test booking with instant slot selection, coupon discounts, and home sample collection.">
-  <link rel="stylesheet" href="/assets/css/design-system.css">
+  <link rel="stylesheet" href="/assets/css/design-system.css?v=20261215d">
   <style>
-    .page-content { padding-top: 84px; padding-bottom: var(--space-16); }
+    body {
+      background: #f8f9ff;
+      color: #041c36;
+    }
+    .page-content { padding-top: 76px; padding-bottom: 110px; }
     .booking-header {
       text-align: center;
-      padding: var(--space-8) 0 var(--space-4);
+      padding: var(--space-5) 0 var(--space-3);
     }
     .booking-header h1 {
-      font-size: var(--fs-3xl);
+      font-size: var(--fs-2xl);
       font-weight: 800;
-      color: var(--navy);
-      margin-bottom: var(--space-2);
+      color: #003e97;
+      margin-bottom: var(--space-1);
     }
-    .booking-header p { color: var(--muted); font-size: var(--fs-sm); }
+    .booking-header p { color: #434653; font-size: var(--fs-xs); }
+
+    /* Stepper Card matching Clinical Luminance */
+    .stepper-card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 12px 16px;
+      box-shadow: 0 1px 4px rgba(0, 62, 151, 0.06);
+      margin-bottom: 14px;
+      border: 1px solid rgba(20, 99, 197, 0.08);
+    }
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .stepper .step {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #434653;
+      opacity: 0.55;
+      white-space: nowrap;
+    }
+    .stepper .step.active {
+      opacity: 1;
+      color: #003e97;
+      font-weight: 700;
+    }
+    .stepper .step.done {
+      opacity: 1;
+      color: #005cbd;
+    }
+    .stepper .step-number {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #dce9ff;
+      color: #434653;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .stepper .step.active .step-number,
+    .stepper .step.done .step-number {
+      background: #1455c0;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(20, 85, 192, 0.25);
+    }
+    .stepper .step-line {
+      flex: 1;
+      height: 2px;
+      background: #dce9ff;
+      border-radius: 9999px;
+      min-width: 14px;
+    }
+    .stepper .step-line.done {
+      background: #1455c0;
+      opacity: 0.7;
+    }
 
     .booking-layout {
       display: grid;
@@ -54,27 +123,61 @@
 
     .cart-item-row {
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      gap: 10px;
+      padding: 16px;
+      background: #ffffff;
+      border: 1px solid rgba(20, 99, 197, 0.08);
+      border-radius: 14px;
+      box-shadow: 0 1px 4px rgba(0, 62, 151, 0.06);
+      margin-bottom: 12px;
+    }
+    .cart-item-top {
+      display: flex;
+      align-items: flex-start;
       justify-content: space-between;
-      gap: var(--space-3);
-      padding: var(--space-4);
-      background: rgba(255,255,255,0.65);
-      border: 1px solid rgba(20,99,197,0.1);
-      border-radius: var(--radius-md);
-      margin-bottom: var(--space-3);
+      gap: 12px;
     }
     .cart-item-info { flex: 1; min-width: 0; }
     .cart-item-name {
-      font-weight: 600;
-      color: var(--navy);
-      font-size: var(--fs-sm);
+      font-weight: 700;
+      color: #003e97;
+      font-size: 15px;
+      line-height: 1.35;
+      margin-top: 6px;
       word-break: break-word;
+    }
+    .cart-item-price {
+      font-size: 17px;
+      font-weight: 700;
+      color: #041c36;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      flex-shrink: 0;
     }
     .cart-item-actions {
       display: flex;
       align-items: center;
-      gap: var(--space-3);
-      flex-shrink: 0;
+      justify-content: flex-end;
+      gap: 8px;
+      padding-top: 6px;
+    }
+    .btn-remove-text {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #737784;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 8px;
+    }
+    .btn-remove-text:hover {
+      color: #ba1a1a;
+      background: rgba(186, 26, 26, 0.06);
     }
     .icon-btn {
       width: 36px;
@@ -409,6 +512,278 @@
       border-bottom: 1px solid rgba(20,99,197,0.08);
     }
     .quick-add-item:last-child { border-bottom: none; }
+
+    /* 3-Step Visual Enhancements */
+    .booking-trust-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      background: linear-gradient(135deg, rgba(239, 244, 255, 0.95), rgba(255, 255, 255, 0.95));
+      border: 1px solid rgba(20, 99, 197, 0.14);
+      border-radius: var(--radius-lg);
+      margin-bottom: var(--space-5);
+      flex-wrap: wrap;
+    }
+    .booking-trust-text {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-width: 0;
+      flex: 1;
+    }
+    .booking-trust-badge-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #dce9ff;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .booking-trust-partners {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .booking-trust-partners img {
+      height: 24px;
+      width: auto;
+      object-fit: contain;
+      background: #fff;
+      padding: 3px 6px;
+      border-radius: 6px;
+      border: 1px solid rgba(20, 99, 197, 0.12);
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-3);
+      margin-bottom: var(--space-6);
+    }
+    .mode-card {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-4);
+      background: rgba(255, 255, 255, 0.8);
+      border: 2px solid rgba(20, 99, 197, 0.14);
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      transition: var(--transition-fast);
+      text-align: left;
+      width: 100%;
+    }
+    .mode-card:hover {
+      border-color: var(--sky);
+      transform: translateY(-1px);
+    }
+    .mode-card.selected {
+      border-color: var(--blue);
+      background: linear-gradient(135deg, rgba(20, 99, 197, 0.08), rgba(255, 255, 255, 0.95));
+      box-shadow: 0 8px 20px rgba(20, 99, 197, 0.12);
+    }
+    .mode-illus {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-md);
+      background: #eff4ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .mode-card.selected .mode-illus {
+      background: #dce9ff;
+    }
+    .mode-info { flex: 1; min-width: 0; }
+    .mode-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 2px;
+    }
+    .mode-title {
+      font-weight: 700;
+      font-size: var(--fs-sm);
+      color: var(--navy);
+    }
+    .mode-desc {
+      font-size: var(--fs-xs);
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* Smart Add-ons Carousel */
+    .smart-addons-wrap {
+      margin-top: var(--space-5);
+      margin-bottom: var(--space-2);
+    }
+    .smart-addons-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-2);
+    }
+    .smart-addons-scroll {
+      display: flex;
+      gap: var(--space-3);
+      overflow-x: auto;
+      padding: 4px 2px var(--space-2);
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .smart-addons-scroll::-webkit-scrollbar { display: none; }
+    .addon-card {
+      min-width: 200px;
+      max-width: 215px;
+      background: #ffffff;
+      border: 1px solid rgba(20, 99, 197, 0.12);
+      border-radius: var(--radius-lg);
+      padding: var(--space-3);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(0, 62, 151, 0.04);
+    }
+    .addon-title {
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.35;
+      margin: 6px 0 4px;
+    }
+    .addon-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: var(--space-2);
+      padding-top: var(--space-2);
+      border-top: 1px solid rgba(20, 99, 197, 0.08);
+    }
+
+    .step-section-box {
+      padding: var(--space-4);
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(20, 99, 197, 0.1);
+      border-radius: var(--radius-lg);
+      margin-bottom: var(--space-5);
+    }
+    .step-section-title {
+      font-size: var(--fs-base);
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: var(--space-3);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    /* Floating Bottom Checkout / Action Bar */
+    .floating-booking-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 990;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(20, 99, 197, 0.14);
+      box-shadow: 0 -6px 24px rgba(0, 62, 151, 0.12);
+      padding: 10px 0;
+    }
+    .floating-booking-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .floating-price-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .floating-back-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(20, 99, 197, 0.18);
+      background: #eff4ff;
+      color: var(--navy);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .floating-total-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+    .floating-total-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+    .floating-cta-btn {
+      flex: 1;
+      max-width: 340px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: var(--fs-sm);
+      background: linear-gradient(90deg, #1455c0, #488ffd);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 4px 14px rgba(40, 120, 229, 0.35);
+    }
+
+    @media (max-width: 960px) {
+      #summary-sidebar { display: none !important; }
+      .page-content { padding-bottom: 100px; }
+    }
+    @media (max-width: 768px) {
+      .page-content { padding-top: 68px; padding-bottom: 156px; }
+      .floating-booking-bar {
+        bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+        padding: 10px 14px;
+      }
+      .floating-cta-btn { max-width: none; font-size: 0.85rem; padding: 12px 14px; }
+      .stepper { gap: 4px; }
+      .stepper .step span:not(.step-number) { display: inline !important; font-size: 11px; }
+      .stepper .step-line { width: 16px; min-width: 10px; }
+      .booking-header { display: none; }
+      #wizard-card {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+      .mode-grid { grid-template-columns: 1fr; gap: 10px; }
+      .mode-card { padding: 14px; border-radius: 14px; background: #ffffff; box-shadow: 0 1px 4px rgba(0, 62, 151, 0.06); }
+      .catalog-grid { grid-template-columns: 1fr; gap: var(--space-3); }
+      .catalog-card { padding: var(--space-3); min-width: 0; }
+      .catalog-card-title { font-size: 0.9rem; }
+      .step-nav { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -418,12 +793,13 @@
   <main class="page-content">
     <div class="container">
       <div class="booking-header fade-in">
+        <span class="badge badge-blue" style="margin-bottom: var(--space-2);">Quick 3-Step Booking</span>
         <h1>Book Diagnostic Tests</h1>
-        <p>Complete the steps below to schedule your branch visit or home sample collection.</p>
+        <p>Select your tests &amp; collection mode, pick a branch slot &amp; patient details, and confirm in seconds.</p>
       </div>
 
-      <!-- Stepper -->
-      <div class="glass-card-static" style="padding: var(--space-3) var(--space-4); margin-bottom: var(--space-6);">
+      <!-- 3-Step Progress Stepper -->
+      <div class="stepper-card">
         <div class="stepper" id="booking-stepper" aria-label="Booking progress"></div>
       </div>
 
@@ -431,14 +807,74 @@
         <!-- Main Wizard Card -->
         <div class="glass-card-static" id="wizard-card">
 
-          <!-- STEP 1: Select Tests & Cart Review -->
+          <!-- STEP 1: Cart, Collection Mode & Test Browser -->
           <div class="step-panel active" id="step-1">
-            <h2 class="step-heading"><span class="icon-slot" data-icon="clipboard"></span> Select &amp; Review Tests</h2>
-            <p class="step-sub">Choose from all available diagnostic tests and health packages below, or review your selected items.</p>
+            <!-- Testing Lab Selector -->
+            <div id="booking-lab-selector"></div>
+
+            <!-- Sample Collection Mode Selector -->
+            <div style="margin-bottom: var(--space-2); display:flex; align-items:center; justify-content:space-between;">
+              <h2 class="step-heading" style="margin-bottom:0;"><span class="icon-slot" data-icon="truck"></span> 1. Sample Collection Mode</h2>
+              <span class="badge badge-blue">Instant Selection</span>
+            </div>
+            <p class="step-sub" style="margin-bottom: var(--space-3);">Choose doorstep collection or visit any of our branches.</p>
+
+            <div class="mode-grid" id="type-choices">
+              <button type="button" class="mode-card" data-type="home_collection">
+                <div class="mode-illus">
+                  <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+                    <path d="M5 17L18 6l13 11v13a2 2 0 01-2 2H7a2 2 0 01-2-2V17z" fill="#1455c0" fill-opacity="0.14" stroke="#003e97" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M18 15v8M14 19h8" stroke="#005cbd" stroke-width="2.4" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="mode-info">
+                  <div class="mode-title-row">
+                    <span class="mode-title">Doorstep Home Collection</span>
+                    <span class="badge badge-green">Convenient</span>
+                  </div>
+                  <div class="mode-desc">Phlebotomist visits your home or office safely in your chosen slot.</div>
+                </div>
+              </button>
+
+              <button type="button" class="mode-card selected" data-type="branch_visit">
+                <div class="mode-illus">
+                  <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+                    <rect x="6" y="7" width="24" height="23" rx="3" fill="#1455c0" fill-opacity="0.14" stroke="#003e97" stroke-width="2"/>
+                    <path d="M18 12v8M14 16h8" stroke="#005cbd" stroke-width="2.4" stroke-linecap="round"/>
+                    <path d="M14 30v-5h8v5" stroke="#003e97" stroke-width="2"/>
+                  </svg>
+                </div>
+                <div class="mode-info">
+                  <div class="mode-title-row">
+                    <span class="mode-title">Visit Lab Branch</span>
+                    <span class="badge badge-gray">Zero Fee</span>
+                  </div>
+                  <div class="mode-desc">Walk into our Chandwa, Lohardaga, or Ranchi center at your slot.</div>
+                </div>
+              </button>
+            </div>
+
+            <!-- Selected Cart Items -->
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom: var(--space-3); flex-wrap:wrap; gap:var(--space-2);">
+              <h2 class="step-heading" style="margin-bottom:0;"><span class="icon-slot" data-icon="clipboard"></span> Selected Tests &amp; Packages</h2>
+              <span id="cart-count-pill" class="badge badge-blue">0 Items</span>
+            </div>
 
             <div id="cart-items-list"></div>
 
             <div id="overlap-notice" style="display:none; margin-bottom: var(--space-4); padding: var(--space-3) var(--space-4); background: rgba(59,130,246,0.08); border-radius: var(--radius-md); font-size: var(--fs-xs); color: var(--navy);"></div>
+
+            <!-- Recommended Smart Add-ons -->
+            <div class="smart-addons-wrap" id="smart-addons-section" style="display:none;">
+              <div class="smart-addons-header">
+                <div>
+                  <h3 style="font-size: var(--fs-sm); font-weight: 700; color: var(--navy);">Quick Add Popular Tests</h3>
+                  <p style="font-size: var(--fs-xs); color: var(--muted);">Add common tests in one tap</p>
+                </div>
+                <span class="badge badge-green">1-Tap Add</span>
+              </div>
+              <div class="smart-addons-scroll" id="smart-addons-row"></div>
+            </div>
 
             <!-- Inline All Available Tests & Packages Browser -->
             <div class="catalog-section" id="inline-catalog-section">
@@ -463,181 +899,135 @@
 
             <div class="step-nav">
               <span></span>
-              <button type="button" class="btn btn-primary" id="next-1">
-                Continue <span class="icon-slot" data-icon="arrowRight"></span>
+              <button type="button" class="btn btn-primary btn-lg" id="next-1">
+                Continue to Slot &amp; Details <span class="icon-slot" data-icon="arrowRight"></span>
               </button>
             </div>
           </div>
 
-          <!-- STEP 2: Appointment Type -->
+          <!-- STEP 2: Branch, Date & Time Slot + Patient Details -->
           <div class="step-panel" id="step-2">
-            <h2 class="step-heading"><span class="icon-slot" data-icon="home"></span> Choose Appointment Type</h2>
-            <p class="step-sub">Select whether you want to visit a Ranchi Pathology branch or request home sample collection.</p>
+            <h2 class="step-heading"><span class="icon-slot" data-icon="calendar"></span> 2. Slot &amp; Patient Details</h2>
+            <p class="step-sub">Choose your branch, preferred date &amp; time slot, and enter patient details.</p>
 
-            <div class="choice-grid" id="type-choices">
-              <button type="button" class="choice-card" data-type="branch_visit">
-                <div class="choice-icon"><span class="icon-slot" data-icon="building"></span></div>
-                <div class="choice-title">Branch Visit (Walk-in)</div>
-                <div class="choice-desc">Visit our nearest diagnostic center at your chosen time slot. Zero collection fee.</div>
-              </button>
-              <button type="button" class="choice-card" data-type="home_collection">
-                <div class="choice-icon"><span class="icon-slot" data-icon="truck"></span></div>
-                <div class="choice-title">Home Sample Collection</div>
-                <div class="choice-desc">Trained phlebotomist visits your home or office safely at your preferred time window.</div>
-              </button>
+            <!-- Branch Selection -->
+            <div class="step-section-box">
+              <div class="step-section-title"><span class="icon-slot" data-icon="mapPin"></span> Select Branch</div>
+              <div class="choice-grid" id="branch-choices">
+                <div class="skeleton" style="height: 120px;"></div>
+                <div class="skeleton" style="height: 120px;"></div>
+                <div class="skeleton" style="height: 120px;"></div>
+              </div>
+            </div>
+
+            <!-- Date & Time Slot -->
+            <div class="step-section-box">
+              <div class="step-section-title"><span class="icon-slot" data-icon="clock"></span> Select Date &amp; Time Slot</div>
+              <div class="form-group">
+                <label class="form-label" for="appointment-date">Quick Pick Date</label>
+                <div class="quick-dates" id="quick-dates"></div>
+                <label class="form-label" for="appointment-date" style="margin-top: var(--space-2);">Or Choose Any Date</label>
+                <input type="date" id="appointment-date" class="form-input" style="max-width: 260px;">
+                <div id="holiday-alert" class="form-error" style="display:none; margin-top: var(--space-2);"></div>
+              </div>
+
+              <div class="form-group" style="margin-top: var(--space-4); margin-bottom: 0;">
+                <label class="form-label">Available Time Slots</label>
+                <div id="slots-container">
+                  <p style="font-size: var(--fs-sm); color: var(--muted);">Select a branch and date above to view available time slots.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Patient Details -->
+            <div class="step-section-box" style="margin-bottom: 0;">
+              <div class="step-section-title"><span class="icon-slot" data-icon="user"></span> Patient Details</div>
+              <form id="patient-form" novalidate>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label class="form-label" for="patient-name">Full Name *</label>
+                    <input type="text" id="patient-name" class="form-input" placeholder="e.g. Rahul Kumar" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="patient-phone">Mobile Number (10 digits) *</label>
+                    <input type="tel" id="patient-phone" class="form-input" placeholder="e.g. 9876543210" maxlength="10" required>
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label class="form-label" for="patient-age">Age (Years) *</label>
+                    <input type="number" id="patient-age" class="form-input" placeholder="e.g. 32" min="1" max="120" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="patient-gender">Gender *</label>
+                    <select id="patient-gender" class="form-input" required>
+                      <option value="">Select Gender</option>
+                      <option value="Male">Male</option>
+                      <option value="Female">Female</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="patient-email">Email Address (Optional)</label>
+                  <input type="email" id="patient-email" class="form-input" placeholder="e.g. rahul@example.com">
+                </div>
+
+                <div id="home-address-fields" style="display:none; padding-top: var(--space-3); border-top: 1px dashed rgba(20,99,197,0.2); margin-top: var(--space-3);">
+                  <h3 style="font-size: var(--fs-base); font-weight: 700; color: var(--navy); margin-bottom: var(--space-4);">Home Collection Address</h3>
+                  <div class="form-group">
+                    <label class="form-label" for="home-address">Full Street Address / House No. *</label>
+                    <textarea id="home-address" class="form-input" rows="2" placeholder="House/Flat No., Street, Locality"></textarea>
+                  </div>
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label class="form-label" for="home-city">City / Town *</label>
+                      <input type="text" id="home-city" class="form-input" placeholder="e.g. Ranchi">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="home-pincode">Pincode (6 digits) *</label>
+                      <input type="text" id="home-pincode" class="form-input" placeholder="e.g. 834001" maxlength="6">
+                    </div>
+                  </div>
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label class="form-label" for="home-landmark">Landmark (Optional)</label>
+                      <input type="text" id="home-landmark" class="form-input" placeholder="Near School / Temple">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="home-instructions">Collection Instructions (Optional)</label>
+                      <input type="text" id="home-instructions" class="form-input" placeholder="Call on arrival, gate code, etc.">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label class="form-label" for="booking-notes">Special Notes / Doctor Reference (Optional)</label>
+                  <input type="text" id="booking-notes" class="form-input" placeholder="Any clinical notes or special request">
+                </div>
+              </form>
             </div>
 
             <div class="step-nav">
               <button type="button" class="btn btn-secondary" data-prev="1">
                 <span class="icon-slot" data-icon="arrowLeft"></span> Back
               </button>
-              <button type="button" class="btn btn-primary" id="next-2">
-                Continue <span class="icon-slot" data-icon="arrowRight"></span>
+              <button type="button" class="btn btn-primary btn-lg" id="next-2">
+                Review &amp; Confirm <span class="icon-slot" data-icon="arrowRight"></span>
               </button>
             </div>
           </div>
 
-          <!-- STEP 3: Branch Selection -->
+          <!-- STEP 3: Review, Coupon, Consent & Submit -->
           <div class="step-panel" id="step-3">
-            <h2 class="step-heading"><span class="icon-slot" data-icon="mapPin"></span> Select Branch</h2>
-            <p class="step-sub">Choose the Ranchi Pathology branch closest to you.</p>
-
-            <div class="choice-grid" id="branch-choices">
-              <div class="skeleton" style="height: 130px;"></div>
-              <div class="skeleton" style="height: 130px;"></div>
-              <div class="skeleton" style="height: 130px;"></div>
-            </div>
-
-            <div class="step-nav">
-              <button type="button" class="btn btn-secondary" data-prev="2">
-                <span class="icon-slot" data-icon="arrowLeft"></span> Back
-              </button>
-              <button type="button" class="btn btn-primary" id="next-3">
-                Continue <span class="icon-slot" data-icon="arrowRight"></span>
-              </button>
-            </div>
-          </div>
-
-          <!-- STEP 4: Date & Time Slot -->
-          <div class="step-panel" id="step-4">
-            <h2 class="step-heading"><span class="icon-slot" data-icon="calendar"></span> Select Date &amp; Time Slot</h2>
-            <p class="step-sub">Pick an appointment date (branch holidays are skipped) and an available time slot.</p>
-
-            <div class="form-group">
-              <label class="form-label" for="appointment-date">Quick Pick Date</label>
-              <div class="quick-dates" id="quick-dates"></div>
-              <label class="form-label" for="appointment-date" style="margin-top: var(--space-2);">Or Choose Any Date</label>
-              <input type="date" id="appointment-date" class="form-input" style="max-width: 260px;">
-              <div id="holiday-alert" class="form-error" style="display:none; margin-top: var(--space-2);"></div>
-            </div>
-
-            <div class="form-group" style="margin-top: var(--space-6);">
-              <label class="form-label">Available Time Slots</label>
-              <div id="slots-container">
-                <p style="font-size: var(--fs-sm); color: var(--muted);">Select a date above to view available time slots.</p>
-              </div>
-            </div>
-
-            <div class="step-nav">
-              <button type="button" class="btn btn-secondary" data-prev="3">
-                <span class="icon-slot" data-icon="arrowLeft"></span> Back
-              </button>
-              <button type="button" class="btn btn-primary" id="next-4">
-                Continue <span class="icon-slot" data-icon="arrowRight"></span>
-              </button>
-            </div>
-          </div>
-
-          <!-- STEP 5: Patient Info -->
-          <div class="step-panel" id="step-5">
-            <h2 class="step-heading"><span class="icon-slot" data-icon="user"></span> Patient Details</h2>
-            <p class="step-sub">Enter accurate patient details as they should appear on your pathology report.</p>
-
-            <form id="patient-form" novalidate>
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label class="form-label" for="patient-name">Full Name *</label>
-                  <input type="text" id="patient-name" class="form-input" placeholder="e.g. Rahul Kumar" required>
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="patient-phone">Mobile Number (10 digits) *</label>
-                  <input type="tel" id="patient-phone" class="form-input" placeholder="e.g. 9876543210" maxlength="10" required>
-                </div>
-              </div>
-
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label class="form-label" for="patient-age">Age (Years) *</label>
-                  <input type="number" id="patient-age" class="form-input" placeholder="e.g. 32" min="1" max="120" required>
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="patient-gender">Gender *</label>
-                  <select id="patient-gender" class="form-input" required>
-                    <option value="">Select Gender</option>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Other">Other</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label class="form-label" for="patient-email">Email Address (Optional)</label>
-                <input type="email" id="patient-email" class="form-input" placeholder="e.g. rahul@example.com">
-              </div>
-
-              <div id="home-address-fields" style="display:none; padding-top: var(--space-3); border-top: 1px dashed rgba(20,99,197,0.2); margin-top: var(--space-3);">
-                <h3 style="font-size: var(--fs-base); font-weight: 700; color: var(--navy); margin-bottom: var(--space-4);">Home Collection Address</h3>
-                <div class="form-group">
-                  <label class="form-label" for="home-address">Full Street Address / House No. *</label>
-                  <textarea id="home-address" class="form-input" rows="2" placeholder="House/Flat No., Street, Locality"></textarea>
-                </div>
-                <div class="form-row-2">
-                  <div class="form-group">
-                    <label class="form-label" for="home-city">City / Town *</label>
-                    <input type="text" id="home-city" class="form-input" placeholder="e.g. Ranchi">
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="home-pincode">Pincode (6 digits) *</label>
-                    <input type="text" id="home-pincode" class="form-input" placeholder="e.g. 834001" maxlength="6">
-                  </div>
-                </div>
-                <div class="form-row-2">
-                  <div class="form-group">
-                    <label class="form-label" for="home-landmark">Landmark (Optional)</label>
-                    <input type="text" id="home-landmark" class="form-input" placeholder="Near School / Temple">
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="home-instructions">Collection Instructions (Optional)</label>
-                    <input type="text" id="home-instructions" class="form-input" placeholder="Call on arrival, gate code, etc.">
-                  </div>
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label class="form-label" for="booking-notes">Special Notes / Doctor Reference (Optional)</label>
-                <input type="text" id="booking-notes" class="form-input" placeholder="Any clinical notes or special request">
-              </div>
-            </form>
-
-            <div class="step-nav">
-              <button type="button" class="btn btn-secondary" data-prev="4">
-                <span class="icon-slot" data-icon="arrowLeft"></span> Back
-              </button>
-              <button type="button" class="btn btn-primary" id="next-5">
-                Continue <span class="icon-slot" data-icon="arrowRight"></span>
-              </button>
-            </div>
-          </div>
-
-          <!-- STEP 6: Review & Apply Coupon -->
-          <div class="step-panel" id="step-6">
-            <h2 class="step-heading"><span class="icon-slot" data-icon="tag"></span> Review &amp; Apply Coupon</h2>
-            <p class="step-sub">Review your booking details and apply any promotional coupon code.</p>
+            <h2 class="step-heading"><span class="icon-slot" data-icon="shield"></span> 3. Review &amp; Confirm Booking</h2>
+            <p class="step-sub">Verify your appointment &amp; patient details, apply a coupon if you have one, and submit.</p>
 
             <div id="review-details" style="margin-bottom: var(--space-5);"></div>
 
-            <div class="glass-card-static" style="background: rgba(255,255,255,0.65); padding: var(--space-4); margin-bottom: var(--space-5);">
+            <div class="glass-card-static" style="background: rgba(255,255,255,0.7); padding: var(--space-4); margin-bottom: var(--space-5);">
               <label class="form-label" for="coupon-input">Have a Coupon Code?</label>
               <div class="coupon-box">
                 <input type="text" id="coupon-input" class="form-input" placeholder="e.g. WELCOME10">
@@ -650,24 +1040,7 @@
               </div>
             </div>
 
-            <div id="step6-breakdown" class="glass-card-static" style="background: rgba(255,255,255,0.75); padding: var(--space-4);"></div>
-
-            <div class="step-nav">
-              <button type="button" class="btn btn-secondary" data-prev="5">
-                <span class="icon-slot" data-icon="arrowLeft"></span> Back
-              </button>
-              <button type="button" class="btn btn-primary" id="next-6">
-                Proceed to Confirm <span class="icon-slot" data-icon="arrowRight"></span>
-              </button>
-            </div>
-          </div>
-
-          <!-- STEP 7: Consent & Submit -->
-          <div class="step-panel" id="step-7">
-            <h2 class="step-heading"><span class="icon-slot" data-icon="shield"></span> Consent &amp; Final Confirmation</h2>
-            <p class="step-sub">Confirm your consent to submit your diagnostic test booking.</p>
-
-            <div id="step7-final-summary" style="margin-bottom: var(--space-5);"></div>
+            <div id="step3-breakdown" class="glass-card-static" style="background: rgba(255,255,255,0.8); padding: var(--space-4); margin-bottom: var(--space-5);"></div>
 
             <label class="consent-label" for="consent-checkbox">
               <input type="checkbox" id="consent-checkbox">
@@ -680,7 +1053,7 @@
             <div id="consent-error" class="form-error" style="display:none; margin-top: var(--space-2);">Please accept the consent checkbox to submit your booking.</div>
 
             <div class="step-nav">
-              <button type="button" class="btn btn-secondary" data-prev="6">
+              <button type="button" class="btn btn-secondary" data-prev="2">
                 <span class="icon-slot" data-icon="arrowLeft"></span> Back
               </button>
               <button type="button" class="btn btn-primary btn-lg" id="btn-submit-booking">
@@ -689,8 +1062,8 @@
             </div>
           </div>
 
-          <!-- STEP 8: Confirmation Screen -->
-          <div class="step-panel" id="step-8">
+          <!-- STEP 4: Confirmation Screen -->
+          <div class="step-panel" id="step-4">
             <div class="confirm-hero">
               <div class="confirm-badge-icon"><span class="icon-slot" data-icon="check"></span></div>
               <h2 style="font-size: var(--fs-2xl); font-weight: 800; color: var(--navy); margin-bottom: var(--space-2);">Booking Confirmed!</h2>
@@ -716,7 +1089,7 @@
 
         </div>
 
-        <!-- Sticky Summary Sidebar -->
+        <!-- Sticky Summary Sidebar (Desktop) -->
         <aside class="glass-card-static" id="summary-sidebar">
           <h3 style="font-size: var(--fs-base); font-weight: 700; color: var(--navy); margin-bottom: var(--space-4); display:flex; align-items:center; gap: var(--space-2);">
             <span class="icon-slot" data-icon="list"></span> Order Summary
@@ -727,32 +1100,30 @@
     </div>
   </main>
 
-  <!-- Quick Add Modal -->
-  <div class="modal-overlay" id="quick-add-modal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 class="modal-title">Add Tests or Packages</h3>
-        <button class="modal-close" id="close-quick-add" aria-label="Close">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div class="form-group">
-          <input type="text" id="quick-add-search" class="form-input" placeholder="Search tests or packages...">
+  <!-- Floating Bottom Action Bar -->
+  <aside class="floating-booking-bar" id="floating-booking-bar" aria-label="Booking Checkout Bar">
+    <div class="container">
+      <div class="floating-booking-inner">
+        <div class="floating-price-wrap">
+          <button type="button" class="floating-back-btn" id="floating-back-btn" style="display:none;" aria-label="Previous step">
+            <span class="icon-slot" data-icon="arrowLeft"></span>
+          </button>
+          <div>
+            <div class="floating-total-label" id="floating-meta">0 Items Selected</div>
+            <div class="floating-total-val" id="floating-total">₹0</div>
+          </div>
         </div>
-        <div class="tabs" style="margin-bottom: var(--space-4);">
-          <button type="button" class="tab-btn active" data-qa-tab="tests">Tests</button>
-          <button type="button" class="tab-btn" data-qa-tab="packages">Packages</button>
-        </div>
-        <div id="quick-add-list" style="max-height: 340px; overflow-y: auto;"></div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-primary" id="done-quick-add">Done</button>
+        <button type="button" class="btn btn-primary floating-cta-btn" id="floating-cta-btn">
+          <span>Proceed to Slot &amp; Details</span>
+          <span class="icon-slot" data-icon="arrowRight"></span>
+        </button>
       </div>
     </div>
-  </div>
+  </aside>
 
   <div id="footer"></div>
 
-  <script src="/assets/js/components.js"></script>
+  <script src="/assets/js/components.js?v=20261215d"></script>
   <script src="/assets/js/ui.js"></script>
   <script src="/assets/js/api.js"></script>
   <script>
@@ -768,17 +1139,14 @@
     hydrateIcons();
 
     const STEPS = [
-      { num: 1, label: 'Items' },
-      { num: 2, label: 'Type' },
-      { num: 3, label: 'Branch' },
-      { num: 4, label: 'Date & Slot' },
-      { num: 5, label: 'Patient' },
-      { num: 6, label: 'Review' },
-      { num: 7, label: 'Confirm' }
+      { num: 1, label: 'Cart & Mode' },
+      { num: 2, label: 'Slot & Details' },
+      { num: 3, label: 'Confirm' }
     ];
 
     const state = {
       step: 1,
+      selectedLab: Components.getSelectedLab(),
       cart: [],
       allTests: [],
       allPackages: [],
@@ -796,8 +1164,6 @@
         homeAddress: '', homeCity: '', homePincode: '', homeLandmark: '', homeInstructions: '', notes: ''
       },
       coupon: null, // { code, discountAmount, title }
-      qaTab: 'tests',
-      qaQuery: '',
       catalogTab: 'tests',
       catalogCategory: '',
       catalogQuery: ''
@@ -829,6 +1195,9 @@
 
     function saveCart() {
       localStorage.setItem('rp_cart', JSON.stringify(state.cart));
+      if (window.Components && Components.updateCartBadge) {
+        Components.updateCartBadge();
+      }
     }
 
     function getSelectedBranch() {
@@ -870,7 +1239,7 @@
 
     function renderStepper() {
       const el = document.getElementById('booking-stepper');
-      if (state.step === 8) {
+      if (state.step === 4) {
         el.innerHTML = `<div class="step done"><span class="step-number">${Components.icon('check')}</span><span>Booking Complete</span></div>`;
         return;
       }
@@ -883,13 +1252,13 @@
       }).join('');
     }
 
-    function goToStep(stepNum) {
+    async function goToStep(stepNum) {
       state.step = stepNum;
       document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
       const activePanel = document.getElementById(`step-${stepNum}`);
       if (activePanel) activePanel.classList.add('active');
 
-      if (stepNum === 8) {
+      if (stepNum === 4) {
         document.getElementById('summary-sidebar').style.display = 'none';
         document.getElementById('booking-layout').style.gridTemplateColumns = '1fr';
       } else {
@@ -897,26 +1266,73 @@
         document.getElementById('booking-layout').style.gridTemplateColumns = '';
       }
 
-      if (stepNum === 3) renderBranches();
-      if (stepNum === 4) renderDatePickerAndSlots();
-      if (stepNum === 6) renderReviewStep();
-      if (stepNum === 7) renderConsentSummary();
+      if (stepNum === 2) {
+        const addrFields = document.getElementById('home-address-fields');
+        if (addrFields) addrFields.style.display = state.appointmentType === 'home_collection' ? 'block' : 'none';
+        renderBranches();
+        await renderDatePickerAndSlots();
+      }
+      if (stepNum === 3) renderReviewStep();
 
       renderStepper();
       renderSidebar();
+      updateFloatingBar();
       window.scrollTo(0, 0);
+    }
+
+    function renderSmartAddons() {
+      const section = document.getElementById('smart-addons-section');
+      const row = document.getElementById('smart-addons-row');
+      if (!section || !row) return;
+      const inCartIds = new Set(state.cart.filter(c => c.type === 'test').map(c => Number(c.id)));
+      const candidates = state.allTests.filter(t => !inCartIds.has(Number(t.id))).slice(0, 6);
+      if (!candidates.length) {
+        section.style.display = 'none';
+        return;
+      }
+      section.style.display = 'block';
+      row.innerHTML = candidates.map(t => {
+        const price = Components.getLabPrice(t, 'test', state.selectedLab);
+        return `
+          <div class="addon-card clickable-card" data-addon-id="${t.id}">
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+                <span class="badge badge-gray" style="font-size:10px;">${UI.escapeHtml(t.sample_type || 'Blood')}</span>
+                <span style="font-size:10px;color:var(--muted);">${UI.escapeHtml(t.report_time || 'Same Day')}</span>
+              </div>
+              <div class="addon-title">${UI.escapeHtml(t.name)}</div>
+            </div>
+            <div class="addon-footer">
+              <span class="price" style="font-size: var(--fs-sm);">+${UI.formatCurrency(price)}</span>
+              <button type="button" class="btn btn-sm btn-primary" style="padding: 4px 10px; font-size: 11px;" onclick="event.stopPropagation(); toggleCatalogItem('test', ${t.id})">
+                + Add
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      row.querySelectorAll('.addon-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('button')) return;
+          openBookingItemDetails('test', Number(card.dataset.addonId));
+        });
+      });
     }
 
     function renderCart() {
       const container = document.getElementById('cart-items-list');
       const notice = document.getElementById('overlap-notice');
+      const pill = document.getElementById('cart-count-pill');
+      if (pill) {
+        pill.textContent = `${state.cart.length} ${state.cart.length === 1 ? 'Item' : 'Items'}`;
+      }
       if (!state.cart.length) {
         notice.style.display = 'none';
         container.innerHTML = `
-          <div class="empty-state" style="padding: var(--space-8) var(--space-4);">
+          <div class="empty-state" style="padding: var(--space-6) var(--space-4);">
             ${Components.icon('flask')}
             <h3>Your booking cart is empty</h3>
-            <p>Add diagnostic tests or health checkup packages to get started.</p>
+            <p>Add diagnostic tests or health checkup packages below to get started.</p>
           </div>`;
         return;
       }
@@ -933,17 +1349,19 @@
         const isOverlap = item.type === 'test' && totals.overlappedTests.includes(item.name);
         return `
           <div class="cart-item-row">
-            <div class="cart-item-info">
-              <div class="cart-item-name">${UI.escapeHtml(item.name)}</div>
-              <div style="margin-top:4px; display:flex; gap:var(--space-2); align-items:center; flex-wrap:wrap;">
-                <span class="badge ${item.type === 'package' ? 'badge-blue' : 'badge-gray'}">${item.type === 'package' ? 'Health Package' : 'Lab Test'}</span>
-                ${isOverlap ? '<span class="badge badge-green">Included in Package (₹0)</span>' : ''}
+            <div class="cart-item-top">
+              <div class="cart-item-info">
+                <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                  <span class="badge ${item.type === 'package' ? 'badge-blue' : 'badge-gray'}" style="font-size:11px;">${item.type === 'package' ? 'Health Package' : 'Lab Test'}</span>
+                  ${isOverlap ? '<span class="badge badge-green" style="font-size:11px;">Included in Package (₹0)</span>' : ''}
+                </div>
+                <div class="cart-item-name">${UI.escapeHtml(item.name)}</div>
               </div>
+              <div class="cart-item-price">${isOverlap ? UI.formatCurrency(0) : UI.formatCurrency(item.price)}</div>
             </div>
             <div class="cart-item-actions">
-              <span class="price" style="font-size: var(--fs-base);">${isOverlap ? UI.formatCurrency(0) : UI.formatCurrency(item.price)}</span>
-              <button type="button" class="icon-btn" onclick="removeCartItem(${idx})" aria-label="Remove ${UI.escapeHtml(item.name)}">
-                ${Components.icon('trash')}
+              <button type="button" class="btn-remove-text" onclick="removeCartItem(${idx})" aria-label="Remove ${UI.escapeHtml(item.name)}">
+                ${Components.icon('trash')} <span>Remove</span>
               </button>
             </div>
           </div>
@@ -959,12 +1377,44 @@
         UI.toast('Coupon cleared because cart changed.', 'info');
       }
       renderCart();
+      renderSmartAddons();
       renderSidebar();
       renderInlineCatalog();
       if (removed) UI.toast(`Removed ${removed.name}`, 'info');
     };
 
+    function updateFloatingBar() {
+      const bar = document.getElementById('floating-booking-bar');
+      const backBtn = document.getElementById('floating-back-btn');
+      const metaEl = document.getElementById('floating-meta');
+      const totalEl = document.getElementById('floating-total');
+      const ctaBtn = document.getElementById('floating-cta-btn');
+      if (!bar || !ctaBtn) return;
+
+      if (state.step === 4) {
+        bar.style.display = 'none';
+        return;
+      }
+      bar.style.display = 'block';
+      const totals = computeTotals();
+      const count = state.cart.length;
+      metaEl.textContent = totals.discount > 0
+        ? `${count} Item${count === 1 ? '' : 's'} · Saved ${UI.formatCurrency(totals.discount)}`
+        : `${count} Item${count === 1 ? '' : 's'} Selected`;
+      totalEl.textContent = UI.formatCurrency(totals.total);
+
+      backBtn.style.display = state.step > 1 ? 'inline-flex' : 'none';
+      if (state.step === 1) {
+        ctaBtn.innerHTML = `<span>Proceed to Slot &amp; Details</span> ${Components.icon('arrowRight')}`;
+      } else if (state.step === 2) {
+        ctaBtn.innerHTML = `<span>Review &amp; Confirm</span> ${Components.icon('arrowRight')}`;
+      } else if (state.step === 3) {
+        ctaBtn.innerHTML = `${Components.icon('check')} <span>Confirm &amp; Submit</span>`;
+      }
+    }
+
     function renderSidebar() {
+      updateFloatingBar();
       const totals = computeTotals();
       const branch = getSelectedBranch();
       const el = document.getElementById('sidebar-content');
@@ -1005,32 +1455,44 @@
         </div>
         ${branch ? `
         <div style="margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid rgba(20,99,197,0.1); font-size: var(--fs-xs); color: var(--muted);">
+          <div><strong>Testing Lab:</strong> ${UI.escapeHtml(Components.getLabLabel(state.selectedLab))}</div>
           <div><strong>Branch:</strong> ${UI.escapeHtml(branch.name)}</div>
           ${state.date ? `<div><strong>Date:</strong> ${UI.formatDate(state.date)}</div>` : ''}
           ${state.selectedSlot ? `<div><strong>Slot:</strong> ${UI.formatTime(state.selectedSlot.start_time)} – ${UI.formatTime(state.selectedSlot.end_time)}</div>` : ''}
-        </div>` : ''}
+        </div>` : `<div style="margin-top: var(--space-3); font-size: var(--fs-xs); color: var(--muted);"><strong>Testing Lab:</strong> ${UI.escapeHtml(Components.getLabLabel(state.selectedLab))}</div>`}
       `;
     }
 
-    // Step 2 selection
-    document.querySelectorAll('#type-choices .choice-card').forEach(card => {
+    // Step 1 Collection Mode selection
+    document.querySelectorAll('#type-choices .mode-card').forEach(card => {
       card.addEventListener('click', () => {
         state.appointmentType = card.dataset.type;
-        document.querySelectorAll('#type-choices .choice-card').forEach(c => c.classList.remove('selected'));
+        document.querySelectorAll('#type-choices .mode-card').forEach(c => c.classList.remove('selected'));
         card.classList.add('selected');
         // Clear selected slot since slot_type may change
         state.slotId = null;
         state.selectedSlot = null;
+        const addrFields = document.getElementById('home-address-fields');
+        if (addrFields) addrFields.style.display = state.appointmentType === 'home_collection' ? 'block' : 'none';
         renderSidebar();
       });
     });
-    document.querySelector('#type-choices .choice-card[data-type="branch_visit"]').classList.add('selected');
 
     function renderBranches() {
       const container = document.getElementById('branch-choices');
       if (!state.branches.length) {
         container.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><p>No active branches found.</p></div>`;
         return;
+      }
+
+      // Auto-select first eligible branch if none selected or current branch doesn't support home_collection
+      const currentBranch = getSelectedBranch();
+      const currentInvalid = !currentBranch || (state.appointmentType === 'home_collection' && Number(currentBranch.home_collection_available) === 0);
+      if (currentInvalid) {
+        const firstEligible = state.branches.find(b => state.appointmentType !== 'home_collection' || Number(b.home_collection_available) !== 0);
+        if (firstEligible) {
+          state.branchId = Number(firstEligible.id);
+        }
       }
 
       container.innerHTML = state.branches.map(b => {
@@ -1066,7 +1528,7 @@
           container.querySelectorAll('.choice-card').forEach(c => c.classList.remove('selected'));
           card.classList.add('selected');
           renderSidebar();
-          await fetchBranchHolidays(state.branchId);
+          await renderDatePickerAndSlots();
         });
       });
     }
@@ -1229,6 +1691,19 @@
       }
     }
 
+    function scrollToSection(el, shouldFocus = false) {
+      if (!el) return;
+      const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 90);
+      window.scrollTo({ top, behavior: 'smooth' });
+      const box = el.closest('.step-section-box, .consent-label, .catalog-section') || el;
+      box.style.transition = 'box-shadow 0.25s ease';
+      box.style.boxShadow = '0 0 0 3px rgba(186, 26, 26, 0.28)';
+      setTimeout(() => { box.style.boxShadow = ''; }, 1400);
+      if (shouldFocus && typeof el.focus === 'function') {
+        try { el.focus({ preventScroll: true }); } catch (_) {}
+      }
+    }
+
     function validatePatientStep() {
       const form = document.getElementById('patient-form');
       UI.clearAllErrors(form);
@@ -1239,27 +1714,27 @@
       const genderEl = document.getElementById('patient-gender');
       const emailEl = document.getElementById('patient-email');
 
-      let valid = true;
+      let firstInvalid = null;
+      const markInvalid = (el, msg) => {
+        UI.showFieldError(el, msg);
+        if (!firstInvalid) firstInvalid = el;
+      };
+
       if (!nameEl.value.trim() || nameEl.value.trim().length < 2) {
-        UI.showFieldError(nameEl, 'Please enter patient full name.');
-        valid = false;
+        markInvalid(nameEl, 'Please enter patient full name.');
       }
       if (!UI.validatePhone(phoneEl.value)) {
-        UI.showFieldError(phoneEl, 'Enter a valid 10-digit Indian mobile number.');
-        valid = false;
+        markInvalid(phoneEl, 'Enter a valid 10-digit Indian mobile number.');
       }
       const age = parseInt(ageEl.value, 10);
       if (isNaN(age) || age < 1 || age > 120) {
-        UI.showFieldError(ageEl, 'Enter a valid age between 1 and 120.');
-        valid = false;
+        markInvalid(ageEl, 'Enter a valid age between 1 and 120.');
       }
       if (!genderEl.value) {
-        UI.showFieldError(genderEl, 'Please select gender.');
-        valid = false;
+        markInvalid(genderEl, 'Please select gender.');
       }
       if (emailEl.value.trim() && !UI.validateEmail(emailEl.value.trim())) {
-        UI.showFieldError(emailEl, 'Enter a valid email address.');
-        valid = false;
+        markInvalid(emailEl, 'Enter a valid email address.');
       }
 
       const addrEl = document.getElementById('home-address');
@@ -1268,20 +1743,21 @@
 
       if (state.appointmentType === 'home_collection') {
         if (!addrEl.value.trim() || addrEl.value.trim().length < 5) {
-          UI.showFieldError(addrEl, 'Please enter complete street address.');
-          valid = false;
+          markInvalid(addrEl, 'Please enter complete street address.');
         }
         if (!cityEl.value.trim()) {
-          UI.showFieldError(cityEl, 'Please enter city or town.');
-          valid = false;
+          markInvalid(cityEl, 'Please enter city or town.');
         }
         if (!UI.validatePincode(pinEl.value.trim())) {
-          UI.showFieldError(pinEl, 'Enter a valid 6-digit pincode.');
-          valid = false;
+          markInvalid(pinEl, 'Enter a valid 6-digit pincode.');
         }
       }
 
-      if (!valid) return false;
+      if (firstInvalid) {
+        scrollToSection(firstInvalid, true);
+        UI.toast('Please fill the highlighted required field.', 'warning');
+        return false;
+      }
 
       state.patient = {
         name: nameEl.value.trim(),
@@ -1305,17 +1781,24 @@
       const reviewEl = document.getElementById('review-details');
       reviewEl.innerHTML = `
         <div class="grid grid-2" style="gap: var(--space-4);">
-          <div class="glass-card-static" style="padding: var(--space-4); background: rgba(255,255,255,0.65);">
-            <h4 style="font-size:var(--fs-sm); color:var(--navy); margin-bottom:var(--space-2);">Appointment</h4>
+          <div class="glass-card-static" style="padding: var(--space-4); background: rgba(255,255,255,0.75);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-2);">
+              <h4 style="font-size:var(--fs-sm); color:var(--navy);">Appointment</h4>
+              <button type="button" class="btn btn-outline btn-sm" style="padding:2px 8px;font-size:11px;" onclick="goToStep(2)">Edit</button>
+            </div>
             <p style="font-size:var(--fs-xs); color:var(--dark-text); line-height:1.7;">
+              <strong>Testing &amp; Report Lab:</strong> ${UI.escapeHtml(Components.getLabLabel(state.selectedLab))}<br>
               <strong>Type:</strong> ${state.appointmentType === 'home_collection' ? 'Home Collection' : 'Branch Visit'}<br>
               <strong>Branch:</strong> ${UI.escapeHtml(branch ? branch.name : '—')}<br>
               <strong>Date:</strong> ${UI.formatDate(state.date)}<br>
               <strong>Slot:</strong> ${state.selectedSlot ? `${UI.formatTime(state.selectedSlot.start_time)} – ${UI.formatTime(state.selectedSlot.end_time)}` : '—'}
             </p>
           </div>
-          <div class="glass-card-static" style="padding: var(--space-4); background: rgba(255,255,255,0.65);">
-            <h4 style="font-size:var(--fs-sm); color:var(--navy); margin-bottom:var(--space-2);">Patient Details</h4>
+          <div class="glass-card-static" style="padding: var(--space-4); background: rgba(255,255,255,0.75);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-2);">
+              <h4 style="font-size:var(--fs-sm); color:var(--navy);">Patient Details</h4>
+              <button type="button" class="btn btn-outline btn-sm" style="padding:2px 8px;font-size:11px;" onclick="goToStep(2)">Edit</button>
+            </div>
             <p style="font-size:var(--fs-xs); color:var(--dark-text); line-height:1.7;">
               <strong>Name:</strong> ${UI.escapeHtml(state.patient.name)} (${state.patient.age}y, ${UI.escapeHtml(state.patient.gender)})<br>
               <strong>Phone:</strong> ${UI.formatPhone(state.patient.phone)}<br>
@@ -1326,28 +1809,13 @@
         </div>
       `;
 
-      document.getElementById('step6-breakdown').innerHTML = `
-        <h4 style="font-size:var(--fs-sm); color:var(--navy); margin-bottom:var(--space-3);">Price Breakdown</h4>
+      document.getElementById('step3-breakdown').innerHTML = `
+        <h4 style="font-size:var(--fs-sm); color:var(--navy); margin-bottom:var(--space-3);">Price Breakdown (${state.cart.length} item${state.cart.length === 1 ? '' : 's'})</h4>
         <div class="summary-row"><span>Tests &amp; Packages Subtotal</span><span>${UI.formatCurrency(totals.subtotal)}</span></div>
         <div class="summary-row"><span>Home Collection Charge</span><span>${state.appointmentType === 'home_collection' ? (totals.homeCharge > 0 ? UI.formatCurrency(totals.homeCharge) : 'Free') : UI.formatCurrency(0)}</span></div>
         <div class="summary-row" style="color:var(--success);"><span>Coupon Discount ${state.coupon ? `(${UI.escapeHtml(state.coupon.code)})` : ''}</span><span>-${UI.formatCurrency(totals.discount)}</span></div>
         <hr class="summary-divider">
         <div class="summary-row summary-total"><span>Payable Amount</span><span>${UI.formatCurrency(totals.total)}</span></div>
-      `;
-    }
-
-    function renderConsentSummary() {
-      const totals = computeTotals();
-      const branch = getSelectedBranch();
-      document.getElementById('step7-final-summary').innerHTML = `
-        <div class="glass-card-static" style="padding: var(--space-4); background: rgba(255,255,255,0.75);">
-          <div class="summary-row"><strong>Patient</strong><span>${UI.escapeHtml(state.patient.name)} (${UI.formatPhone(state.patient.phone)})</span></div>
-          <div class="summary-row"><strong>Branch &amp; Type</strong><span>${UI.escapeHtml(branch ? branch.name : '')} · ${state.appointmentType === 'home_collection' ? 'Home Collection' : 'Branch Visit'}</span></div>
-          <div class="summary-row"><strong>Date &amp; Time</strong><span>${UI.formatDate(state.date)} · ${state.selectedSlot ? UI.formatTime(state.selectedSlot.start_time) : ''}</span></div>
-          <div class="summary-row"><strong>Items</strong><span>${state.cart.length} item(s)</span></div>
-          <hr class="summary-divider">
-          <div class="summary-row summary-total"><span>Final Total</span><span>${UI.formatCurrency(totals.total)}</span></div>
-        </div>
       `;
     }
 
@@ -1405,43 +1873,31 @@
     document.getElementById('next-1').addEventListener('click', () => {
       if (!state.cart.length) {
         UI.toast('Please add at least one test or package to continue.', 'warning');
+        scrollToSection(document.getElementById('inline-catalog-section'));
         return;
       }
       goToStep(2);
     });
 
     document.getElementById('next-2').addEventListener('click', () => {
-      const addrFields = document.getElementById('home-address-fields');
-      addrFields.style.display = state.appointmentType === 'home_collection' ? 'block' : 'none';
-      goToStep(3);
-    });
-
-    document.getElementById('next-3').addEventListener('click', () => {
       if (!state.branchId) {
         UI.toast('Please select a branch to continue.', 'warning');
+        scrollToSection(document.getElementById('branch-choices'));
         return;
       }
-      goToStep(4);
-    });
-
-    document.getElementById('next-4').addEventListener('click', () => {
       if (!state.date) {
         UI.toast('Please select an appointment date.', 'warning');
+        scrollToSection(document.getElementById('appointment-date'), true);
         return;
       }
       if (!state.slotId) {
         UI.toast('Please select an available time slot.', 'warning');
+        scrollToSection(document.getElementById('slots-container'));
         return;
       }
-      goToStep(5);
-    });
-
-    document.getElementById('next-5').addEventListener('click', () => {
-      if (validatePatientStep()) goToStep(6);
-    });
-
-    document.getElementById('next-6').addEventListener('click', () => {
-      goToStep(7);
+      if (validatePatientStep()) {
+        goToStep(3);
+      }
     });
 
     document.querySelectorAll('[data-prev]').forEach(btn => {
@@ -1455,6 +1911,7 @@
       if (!consent.checked) {
         errEl.style.display = 'block';
         UI.toast('Please accept the consent checkbox.', 'warning');
+        scrollToSection(consent, true);
         return;
       }
       errEl.style.display = 'none';
@@ -1481,6 +1938,7 @@
           notes: state.patient.notes || null,
           coupon_code: state.coupon ? state.coupon.code : null,
           consent_given: true,
+          selected_lab: state.selectedLab,
           items: state.cart.map(i => ({ item_type: i.type, item_id: Number(i.id), type: i.type, id: Number(i.id), quantity: 1 }))
         };
 
@@ -1514,6 +1972,9 @@
         // Clear cart
         localStorage.removeItem('rp_cart');
         state.cart = [];
+        if (window.Components && Components.updateCartBadge) {
+          Components.updateCartBadge();
+        }
 
         document.getElementById('conf-booking-id').textContent = bookingId;
         document.getElementById('btn-copy-booking-id').onclick = () => {
@@ -1525,6 +1986,7 @@
         document.getElementById('conf-track-link').href = trackUrl;
 
         document.getElementById('conf-details-card').innerHTML = `
+          <div class="summary-row"><strong>Testing &amp; Report Lab</strong><span>${UI.escapeHtml(Components.getLabLabel(state.selectedLab))}</span></div>
           <div class="summary-row"><strong>Patient</strong><span>${UI.escapeHtml(state.patient.name)}</span></div>
           <div class="summary-row"><strong>Branch</strong><span>${UI.escapeHtml(branch ? branch.name : '—')}</span></div>
           <div class="summary-row"><strong>Type</strong><span>${state.appointmentType === 'home_collection' ? 'Home Collection' : 'Branch Visit'}</span></div>
@@ -1534,8 +1996,8 @@
         `;
 
         UI.toast('Booking submitted successfully!', 'success');
-        goToStep(8);
-        hydrateIcons(document.getElementById('step-8'));
+        goToStep(4);
+        hydrateIcons(document.getElementById('step-4'));
       } catch (err) {
         UI.toast(err.message || 'Failed to submit booking. Please check your details and try again.', 'error');
       } finally {
@@ -1543,49 +2005,14 @@
       }
     });
 
-    // Quick Add Modal
-    function renderQuickAddList() {
-      const listEl = document.getElementById('quick-add-list');
-      const q = state.qaQuery.trim().toLowerCase();
-      const source = state.qaTab === 'tests' ? state.allTests : state.allPackages;
-      const filtered = source.filter(item => !q || (item.name || '').toLowerCase().includes(q) || (item.test_code || '').toLowerCase().includes(q));
-
-      if (!filtered.length) {
-        listEl.innerHTML = `<p style="text-align:center; color:var(--muted); padding: var(--space-6);">No matching items found.</p>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered.slice(0, 40).map(item => {
-        const type = state.qaTab === 'tests' ? 'test' : 'package';
-        const price = type === 'test' ? (item.discounted_price || item.price) : item.offer_price;
-        const inCart = state.cart.some(c => c.type === type && Number(c.id) === Number(item.id));
-        return `
-          <div class="quick-add-item">
-            <div>
-              <div style="font-weight:600; font-size:var(--fs-sm); color:var(--navy);">${UI.escapeHtml(item.name)}</div>
-              <div style="font-size:var(--fs-xs); color:var(--muted);">${UI.formatCurrency(price)}</div>
-            </div>
-            <button type="button" class="btn btn-sm ${inCart ? 'btn-success' : 'btn-primary'}" onclick="toggleQuickAdd('${type}', ${item.id})" ${inCart ? 'disabled' : ''}>
-              ${inCart ? 'Added' : 'Add'}
-            </button>
-          </div>
-        `;
-      }).join('');
-    }
-
-    window.toggleQuickAdd = function(type, id) {
-      const source = type === 'test' ? state.allTests : state.allPackages;
-      const item = source.find(x => Number(x.id) === Number(id));
-      if (!item) return;
-      if (state.cart.some(c => c.type === type && Number(c.id) === Number(id))) return;
-      const price = type === 'test' ? Number(item.discounted_price || item.price) : Number(item.offer_price);
-      state.cart.push({ type, id: Number(item.id), name: item.name, price });
-      saveCart();
-      renderCart();
-      renderSidebar();
-      renderQuickAddList();
-      UI.toast(`Added ${item.name}`, 'success');
-    };
+    document.getElementById('floating-back-btn')?.addEventListener('click', () => {
+      if (state.step > 1 && state.step < 4) goToStep(state.step - 1);
+    });
+    document.getElementById('floating-cta-btn')?.addEventListener('click', () => {
+      if (state.step === 1) document.getElementById('next-1')?.click();
+      else if (state.step === 2) document.getElementById('next-2')?.click();
+      else if (state.step === 3) document.getElementById('btn-submit-booking')?.click();
+    });
 
     function renderInlineCategoryChips() {
       const el = document.getElementById('inline-category-chips');
@@ -1630,11 +2057,11 @@
           return;
         }
         grid.innerHTML = filtered.map(t => {
-          const price = Number(t.discounted_price !== null && t.discounted_price !== undefined ? t.discounted_price : t.price);
-          const hasDisc = t.discounted_price !== null && t.discounted_price !== undefined && Number(t.discounted_price) < Number(t.price);
+          const price = Components.getLabPrice(t, 'test', state.selectedLab);
+          const hasDisc = Number(t.price) > price;
           const inCart = state.cart.some(c => c.type === 'test' && Number(c.id) === Number(t.id));
           return `
-            <div class="catalog-item-card ${inCart ? 'in-cart' : ''}">
+            <div class="catalog-item-card clickable-card ${inCart ? 'in-cart' : ''}" onclick="if(!event.target.closest('button')) openBookingItemDetails('test', ${t.id})">
               <div>
                 <div class="catalog-item-title">${UI.escapeHtml(t.name)}</div>
                 <div class="catalog-item-meta">
@@ -1668,8 +2095,9 @@
         grid.innerHTML = filtered.map(p => {
           const inCart = state.cart.some(c => c.type === 'package' && Number(c.id) === Number(p.id));
           const testCount = Array.isArray(p.tests) ? p.tests.length : (p.test_count || 0);
+          const pkgPrice = Components.getLabPrice(p, 'package', state.selectedLab);
           return `
-            <div class="catalog-item-card ${inCart ? 'in-cart' : ''}">
+            <div class="catalog-item-card clickable-card ${inCart ? 'in-cart' : ''}" onclick="if(!event.target.closest('button')) openBookingItemDetails('test', ${t.id})">
               <div>
                 <div class="catalog-item-title">${UI.escapeHtml(p.name)}</div>
                 <div class="catalog-item-meta">
@@ -1679,8 +2107,8 @@
               </div>
               <div class="catalog-item-footer">
                 <div>
-                  ${p.original_price > p.offer_price ? `<span class="price-original" style="font-size:var(--fs-xs);">${UI.formatCurrency(p.original_price)}</span>` : ''}
-                  <span class="price" style="font-size:var(--fs-base);">${UI.formatCurrency(p.offer_price)}</span>
+                  ${p.original_price > pkgPrice ? `<span class="price-original" style="font-size:var(--fs-xs);">${UI.formatCurrency(p.original_price)}</span>` : ''}
+                  <span class="price" style="font-size:var(--fs-base);">${UI.formatCurrency(pkgPrice)}</span>
                 </div>
                 <button type="button" class="btn btn-sm ${inCart ? 'btn-secondary' : 'btn-primary'}" onclick="toggleCatalogItem('package', ${p.id})">
                   ${inCart ? 'Remove' : 'Add Package'}
@@ -1691,6 +2119,32 @@
         }).join('');
       }
     }
+
+    window.openBookingItemDetails = function(type, id) {
+      const source = type === 'test' ? state.allTests : state.allPackages;
+      const item = source.find(x => Number(x.id) === Number(id));
+      if (!item) return;
+      Components.openItemDetailsModal(item, type, {
+        isInCart: () => state.cart.some(c => c.type === type && Number(c.id) === Number(id)),
+        onToggleCart: () => toggleCatalogItem(type, id),
+        onLabChange: (nextLab) => {
+          state.selectedLab = nextLab;
+          Components.renderLabSelector('booking-lab-selector', (lab) => {
+            state.selectedLab = lab;
+            syncCartPricesForLab();
+            renderCart();
+            renderSmartAddons();
+            renderInlineCatalog();
+            renderSidebar();
+          });
+          syncCartPricesForLab();
+          renderCart();
+          renderSmartAddons();
+          renderInlineCatalog();
+          renderSidebar();
+        },
+      });
+    };
 
     window.toggleCatalogItem = function(type, id) {
       const idx = state.cart.findIndex(c => c.type === type && Number(c.id) === Number(id));
@@ -1707,38 +2161,15 @@
       const source = type === 'test' ? state.allTests : state.allPackages;
       const item = source.find(x => Number(x.id) === Number(id));
       if (!item) return;
-      const price = type === 'test'
-        ? Number(item.discounted_price !== null && item.discounted_price !== undefined ? item.discounted_price : item.price)
-        : Number(item.offer_price);
+      const price = Components.getLabPrice(item, type, state.selectedLab);
       state.cart.push({ type, id: Number(item.id), name: item.name, price });
       saveCart();
       renderCart();
+      renderSmartAddons();
       renderSidebar();
       renderInlineCatalog();
       UI.toast(`Added ${item.name}`, 'success');
     };
-
-    const btnOpenQa = document.getElementById('btn-open-quick-add');
-    if (btnOpenQa) {
-      btnOpenQa.addEventListener('click', () => {
-        renderQuickAddList();
-        UI.openModal('quick-add-modal');
-      });
-    }
-    document.getElementById('close-quick-add')?.addEventListener('click', () => UI.closeModal('quick-add-modal'));
-    document.getElementById('done-quick-add')?.addEventListener('click', () => UI.closeModal('quick-add-modal'));
-    document.getElementById('quick-add-search')?.addEventListener('input', UI.debounce(e => {
-      state.qaQuery = e.target.value;
-      renderQuickAddList();
-    }, 200));
-    document.querySelectorAll('[data-qa-tab]').forEach(tab => {
-      tab.addEventListener('click', () => {
-        document.querySelectorAll('[data-qa-tab]').forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        state.qaTab = tab.dataset.qaTab;
-        renderQuickAddList();
-      });
-    });
 
     document.getElementById('inline-catalog-search')?.addEventListener('input', UI.debounce(e => {
       state.catalogQuery = e.target.value;
@@ -1754,13 +2185,34 @@
       });
     });
 
+    function syncCartPricesForLab() {
+      let changed = false;
+      state.cart.forEach(c => {
+        const src = c.type === 'package' ? state.allPackages : state.allTests;
+        const found = src.find(x => Number(x.id) === Number(c.id));
+        if (found) {
+          c.price = Components.getLabPrice(found, c.type, state.selectedLab);
+          changed = true;
+        }
+      });
+      if (changed) saveCart();
+    }
+
     // Init
     (async function init() {
       loadCart();
+      Components.renderLabSelector('booking-lab-selector', (nextLab) => {
+        state.selectedLab = nextLab;
+        syncCartPricesForLab();
+        renderCart();
+        renderSmartAddons();
+        renderInlineCatalog();
+        renderSidebar();
+      });
       const urlParams = new URLSearchParams(window.location.search);
       if (urlParams.get('type') === 'home') {
         state.appointmentType = 'home_collection';
-        document.querySelectorAll('#type-choices .choice-card').forEach(c => {
+        document.querySelectorAll('#type-choices .mode-card').forEach(c => {
           c.classList.toggle('selected', c.dataset.type === 'home_collection');
         });
         document.getElementById('home-address-fields').style.display = 'block';
@@ -1803,7 +2255,9 @@
         if (cTests) cTests.textContent = String(state.allTests.length);
         if (cPkgs) cPkgs.textContent = String(state.allPackages.length);
 
+        syncCartPricesForLab();
         renderCart();
+        renderSmartAddons();
         renderSidebar();
         renderInlineCategoryChips();
         renderInlineCatalog();

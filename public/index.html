@@ -8,7 +8,7 @@
   <meta property="og:title" content="Ranchi Pathology — Your Health, Our Priority">
   <meta property="og:description" content="Reliable diagnostic testing, home blood collection, and secure online reports across Chandwa, Lohardaga, and Ranchi, Jharkhand.">
   <meta property="og:type" content="website">
-  <link rel="stylesheet" href="/assets/css/design-system.css">
+  <link rel="stylesheet" href="/assets/css/design-system.css?v=20261215d">
   <style>
     .page-content { padding-top: 84px; }
     
@@ -46,10 +46,56 @@
       font-size: var(--fs-lg);
       color: var(--muted);
       line-height: 1.6;
-      margin-bottom: var(--space-8);
+      margin-bottom: var(--space-6);
       max-width: 680px;
       margin-left: auto;
       margin-right: auto;
+    }
+    .hero-visual-card {
+      position: relative;
+      max-width: 720px;
+      height: 220px;
+      margin: 0 auto var(--space-6);
+      border-radius: 18px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.8);
+      box-shadow: 0 12px 32px -4px rgba(20, 85, 192, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+    }
+    .hero-visual-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .hero-visual-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(4, 28, 54, 0.52), transparent 55%);
+      pointer-events: none;
+    }
+    .hero-visual-pill {
+      position: absolute;
+      bottom: 12px;
+      left: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--navy);
+      box-shadow: 0 2px 10px rgba(0, 62, 151, 0.12);
+    }
+    .hero-visual-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: #488ffd;
     }
     .hero-actions {
       display: flex;
@@ -109,6 +155,49 @@
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
+    }
+
+    /* Lab Partners Strip */
+    .partner-logos-strip {
+      max-width: 620px;
+      margin: 0 auto var(--space-5);
+      padding: var(--space-3) var(--space-4);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(20, 99, 197, 0.12);
+      border-radius: var(--radius-xl);
+      box-shadow: 0 4px 20px rgba(0, 62, 151, 0.05);
+      text-align: center;
+    }
+    .partner-logos-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: var(--space-3);
+    }
+    .partner-logos-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-3);
+      align-items: center;
+    }
+    .partner-logo-card {
+      background: #ffffff;
+      border: 1px solid rgba(20, 99, 197, 0.1);
+      border-radius: var(--radius-lg);
+      padding: 10px 14px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .partner-logo-card img {
+      max-height: 42px;
+      width: auto;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
     }
 
     /* Trust Features Grid */
@@ -341,16 +430,54 @@
       .features-grid, .trust-stat-grid, .step-box-grid { grid-template-columns: repeat(2, 1fr); }
     }
     @media (max-width: 768px) {
-      .hero-title { font-size: var(--fs-3xl); }
-      .features-grid, .trust-stat-grid, .step-box-grid { grid-template-columns: 1fr; }
-      .hero-actions { flex-direction: column; width: 100%; }
-      .hero-actions .btn { width: 100%; }
-      .cta-banner { padding: var(--space-8) var(--space-4); }
-      .cta-banner-buttons { flex-direction: column; }
+      .hero-section { padding: var(--space-5) 0 var(--space-6); }
+      .hero-visual-card { height: 180px; margin-bottom: var(--space-5); border-radius: 14px; }
+      .hero-title { font-size: 1.85rem; line-height: 1.14; margin-bottom: var(--space-3); }
+      .hero-subtitle { font-size: var(--fs-sm); margin-bottom: var(--space-5); }
+      .hero-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-3);
+        width: 100%;
+        margin-bottom: var(--space-5);
+      }
+      .hero-actions .btn { width: 100%; padding: 11px 12px; font-size: var(--fs-sm); }
+      .hero-search .form-input {
+        height: 48px;
+        padding-left: 42px;
+        padding-right: 96px;
+        border-radius: var(--radius-full);
+        font-size: var(--fs-sm);
+      }
+      .hero-search-icon { left: 15px; top: 50%; transform: translateY(-50%); }
+      .hero-search-btn {
+        position: absolute;
+        right: 5px;
+        top: 50%;
+        transform: translateY(-50%);
+        padding: 8px 14px;
+        font-size: var(--fs-xs);
+        border-radius: var(--radius-full);
+      }
+      .trust-stat-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--space-3);
+        margin-top: var(--space-6);
+      }
+      .trust-stat-card { padding: var(--space-3); }
+      .trust-stat-value { font-size: var(--fs-lg); }
+      .features-grid, .step-box-grid, #categories-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--space-3);
+      }
+      .feature-card { padding: var(--space-4); }
+      .feature-icon-box { width: 42px; height: 42px; margin-bottom: var(--space-3); }
+      .feature-card h3 { font-size: var(--fs-sm); }
+      .feature-card p { font-size: var(--fs-xs); }
+      .category-card { padding: var(--space-4) var(--space-3); }
+      .cta-banner { padding: var(--space-7) var(--space-4); border-radius: var(--radius-xl); }
+      .cta-banner-buttons { flex-direction: column; gap: var(--space-3); }
       .cta-banner-buttons .btn { width: 100%; }
-      .hero-search .form-input { padding-right: var(--space-4); margin-bottom: var(--space-2); border-radius: var(--radius-md); }
-      .hero-search-icon { top: 27px; transform: translateY(-50%); }
-      .hero-search-btn { position: static; transform: none; width: 100%; }
     }
   </style>
 </head>
@@ -363,6 +490,19 @@
     <section class="hero-section">
       <div class="container">
         <div class="hero-content fade-in">
+          <!-- Partner Labs Strip (Top of Home) -->
+          <div class="partner-logos-strip">
+            <div class="partner-logos-label">Partnered Diagnostic Labs</div>
+            <div class="partner-logos-grid">
+              <div class="partner-logo-card">
+                <img src="/assets/images/thyrocare-logo.png" alt="Thyrocare — Tests you can trust">
+              </div>
+              <div class="partner-logo-card">
+                <img src="/assets/images/lal-pathlabs-logo.png" alt="Dr Lal PathLabs">
+              </div>
+            </div>
+          </div>
+
           <div class="hero-badge">
             <span class="badge badge-blue">
               <span class="icon-slot" data-icon="shield"></span>
@@ -375,6 +515,16 @@
           <p class="hero-subtitle">
             Reliable diagnostic testing, convenient bookings and trusted healthcare services across Chandwa, Lohardaga, and Ranchi.
           </p>
+
+          <!-- 3D Glassmorphic Clinical Hero Visual Card -->
+          <div class="hero-visual-card">
+            <img src="/assets/images/hero-dna.jpg" alt="3D Glassmorphic Clinical Diagnostics Illustration">
+            <div class="hero-visual-overlay"></div>
+            <div class="hero-visual-pill">
+              <span class="hero-visual-dot"></span>
+              <span>Chandwa · Lohardaga · Ranchi &bull; Digital Reports</span>
+            </div>
+          </div>
 
           <div class="hero-actions">
             <a href="/booking.html" class="btn btn-primary btn-lg">
@@ -595,7 +745,7 @@
   <div id="footer"></div>
 
   <!-- Standard Scripts -->
-  <script src="/assets/js/components.js"></script>
+  <script src="/assets/js/components.js?v=20261215d"></script>
   <script src="/assets/js/ui.js"></script>
   <script src="/assets/js/api.js"></script>
   <script>

@@ -61,11 +61,33 @@ const Components = (() => {
   };
 
   function icon(name, size = 20) {
-    return icons[name] || '';
+    if (!name) return icons.flask;
+    if (icons[name]) return icons[name];
+    const camel = String(name).replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+    return icons[camel] || icons.flask;
   }
 
-  /* ─── Customer Navbar ─── */
+  function getCartCount() {
+    try {
+      const raw = localStorage.getItem('rp_cart');
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.length : 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  function updateCartBadge() {
+    const count = getCartCount();
+    document.querySelectorAll('.js-mobile-cart-badge').forEach(el => {
+      el.textContent = String(count);
+      el.classList.toggle('visible', count > 0);
+    });
+  }
+
+  /* ─── Customer Navbar + Mobile App Bottom Bar ─── */
   function customerNavbar(activePage = '') {
+    const cartCount = getCartCount();
     return `
     <nav class="navbar" role="navigation" aria-label="Main Navigation">
       <div class="container navbar-inner">
@@ -81,8 +103,7 @@ const Components = (() => {
           <a href="/contact.html" class="${activePage === 'contact' ? 'active' : ''}">Contact</a>
         </div>
         <div class="navbar-actions">
-          <a href="/track-booking.html" class="btn btn-secondary btn-sm"><span>Track</span><span class="hide-xs">&nbsp;Booking</span></a>
-          <a href="/booking.html" class="btn btn-primary btn-sm"><span>Book Test</span></a>
+          <a href="/contact.html" class="btn btn-primary btn-sm"><span>Contact Us</span></a>
           <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open menu">${icon('menu')}</button>
         </div>
       </div>
@@ -106,7 +127,33 @@ const Components = (() => {
           <a href="/contact.html">Contact Us</a>
         </div>
       </div>
-    </div>`;
+    </div>
+
+    <nav class="mobile-bottom-nav" aria-label="Mobile Bottom Navigation">
+      <a href="/" class="${activePage === 'home' ? 'active' : ''}">
+        ${icon('home')}
+        <span>Home</span>
+      </a>
+      <a href="/tests.html" class="${activePage === 'tests' ? 'active' : ''}">
+        ${icon('flask')}
+        <span>Tests</span>
+      </a>
+      <a href="/packages.html" class="${activePage === 'packages' ? 'active' : ''}">
+        ${icon('package')}
+        <span>Packages</span>
+      </a>
+      <a href="/booking.html" class="${activePage === 'booking' ? 'active' : ''}">
+        <span class="mobile-nav-cart-wrap">
+          ${icon('calendar')}
+          <span class="mobile-nav-badge js-mobile-cart-badge ${cartCount > 0 ? 'visible' : ''}">${cartCount}</span>
+        </span>
+        <span>Book</span>
+      </a>
+      <a href="/track-booking.html" class="${activePage === 'track' ? 'active' : ''}">
+        ${icon('activity')}
+        <span>Track</span>
+      </a>
+    </nav>`;
   }
 
   /* ─── Customer Footer ─── */
@@ -162,5 +209,227 @@ const Components = (() => {
     </footer>`;
   }
 
-  return { logoSVG, icon, icons, customerNavbar, customerFooter };
+  /* ─── Shared Testing Lab Helpers ─── */
+  const LAB_OPTIONS = [
+    { key: 'ranchi_pathology', label: 'Ranchi Pathology', logo: '/assets/images/logo.png' },
+    { key: 'thyrocare', label: 'Thyrocare', logo: '/assets/images/thyrocare-logo.png' },
+    { key: 'lal_pathlabs', label: 'Dr Lal PathLabs', logo: '/assets/images/lal-pathlabs-logo.png' },
+  ];
+
+  function getSelectedLab() {
+    const v = localStorage.getItem('rp_selected_lab') || 'ranchi_pathology';
+    return LAB_OPTIONS.some(l => l.key === v) ? v : 'ranchi_pathology';
+  }
+
+  function setSelectedLab(labKey) {
+    const valid = LAB_OPTIONS.some(l => l.key === labKey) ? labKey : 'ranchi_pathology';
+    localStorage.setItem('rp_selected_lab', valid);
+    return valid;
+  }
+
+  function getLabLabel(labKey) {
+    const found = LAB_OPTIONS.find(l => l.key === labKey);
+    return found ? found.label : 'Ranchi Pathology';
+  }
+
+  function getLabPrice(item, type = 'test', labKey = getSelectedLab()) {
+    if (!item) return 0;
+    if (labKey === 'thyrocare' && item.thyrocare_price !== null && item.thyrocare_price !== undefined && item.thyrocare_price !== '') {
+      return Number(item.thyrocare_price);
+    }
+    if (labKey === 'lal_pathlabs' && item.lalpath_price !== null && item.lalpath_price !== undefined && item.lalpath_price !== '') {
+      return Number(item.lalpath_price);
+    }
+    if (type === 'package') {
+      return Number(item.offer_price ?? item.price ?? 0);
+    }
+    return Number(item.discounted_price !== null && item.discounted_price !== undefined ? item.discounted_price : (item.price ?? 0));
+  }
+
+  function renderLabSelector(containerOrId, onChange) {
+    const el = typeof containerOrId === 'string' ? document.getElementById(containerOrId) : containerOrId;
+    if (!el) return;
+    const current = getSelectedLab();
+    const currentLabel = getLabLabel(current);
+    el.innerHTML = `
+      <div class="lab-selector-box">
+        <div class="lab-selector-header">
+          <div class="lab-selector-title">${icon('flask')} <span>Select Testing Lab</span></div>
+          <span class="badge badge-blue" style="font-size:10px;">Prices update per lab</span>
+        </div>
+        <div class="lab-selector-grid">
+          ${LAB_OPTIONS.map(lab => `
+            <button type="button" class="lab-pill-btn ${lab.key === current ? 'active' : ''}" data-lab-key="${lab.key}">
+              <img src="${lab.logo}" alt="${lab.label}">
+              <span>${lab.label}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div class="lab-report-notice">
+          ${icon('shield')}
+          <span>Your sample will be tested at <strong>${currentLabel}</strong> and your report will be generated by <strong>${currentLabel}</strong>.</span>
+        </div>
+      </div>
+    `;
+    el.querySelectorAll('.lab-pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const next = setSelectedLab(btn.dataset.labKey);
+        renderLabSelector(el, onChange);
+        if (typeof onChange === 'function') onChange(next);
+      });
+    });
+  }
+
+  function openItemDetailsModal(item, type = 'test', opts = {}) {
+    if (!item) return;
+    let overlay = document.getElementById('rp-item-detail-overlay');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'rp-item-detail-overlay';
+      overlay.className = 'modal-overlay';
+      document.body.appendChild(overlay);
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) overlay.classList.remove('open');
+      });
+    }
+
+    const esc = (s) => (window.UI && UI.escapeHtml) ? UI.escapeHtml(s) : String(s || '');
+    const fmt = (n) => (window.UI && UI.formatCurrency) ? UI.formatCurrency(n) : `₹${Number(n || 0)}`;
+
+    const renderBody = () => {
+      const activeLab = getSelectedLab();
+      const activeLabLabel = getLabLabel(activeLab);
+      const inCart = typeof opts.isInCart === 'function' ? opts.isInCart(item, type) : false;
+
+      const labRowsHtml = LAB_OPTIONS.map(lab => {
+        const labPrice = getLabPrice(item, type, lab.key);
+        const hasCustom = (lab.key === 'ranchi_pathology')
+          || (lab.key === 'thyrocare' && item.thyrocare_price !== null && item.thyrocare_price !== undefined && item.thyrocare_price !== '')
+          || (lab.key === 'lal_pathlabs' && item.lalpath_price !== null && item.lalpath_price !== undefined && item.lalpath_price !== '');
+        return `
+          <button type="button" class="detail-lab-row ${lab.key === activeLab ? 'active' : ''}" data-detail-lab="${lab.key}">
+            <div class="detail-lab-left">
+              <img src="${lab.logo}" alt="${esc(lab.label)}">
+              <div>
+                <div class="detail-lab-name">${esc(lab.label)} ${lab.key === activeLab ? '<span class="badge badge-blue" style="font-size:10px;margin-left:4px;">Selected</span>' : ''}</div>
+                <div class="detail-lab-sub">${hasCustom ? 'Lab-specific rate' : 'Standard diagnostic rate'}</div>
+              </div>
+            </div>
+            <div class="detail-lab-price">${fmt(labPrice)}</div>
+          </button>
+        `;
+      }).join('');
+
+      let metaHtml = '';
+      if (type === 'test') {
+        const fasting = Number(item.fasting_required) === 1 || item.fasting_required === true;
+        metaHtml = `
+          <div class="detail-meta-grid">
+            <div class="detail-meta-box"><span>Sample Type</span><strong>${esc(item.sample_type || 'Blood')}</strong></div>
+            <div class="detail-meta-box"><span>Report Time</span><strong>${esc(item.report_time || '24 hours')}</strong></div>
+            <div class="detail-meta-box"><span>Fasting</span><strong>${fasting ? `Yes (${item.fasting_hours || 8} hrs)` : 'No fasting required'}</strong></div>
+            <div class="detail-meta-box"><span>Home Collection</span><strong>${Number(item.home_collection_available) !== 0 ? 'Available' : 'Branch Only'}</strong></div>
+          </div>
+          ${item.preparation ? `<div class="lab-report-notice" style="margin-top:10px;background:#f8f9ff;">${icon('clipboard')}<span><strong>Preparation:</strong> ${esc(item.preparation)}</span></div>` : ''}
+        `;
+      } else {
+        const tests = Array.isArray(item.tests) ? item.tests : [];
+        const testCount = item.test_count || tests.length;
+        metaHtml = `
+          <div class="detail-meta-grid">
+            <div class="detail-meta-box"><span>Included Tests</span><strong>${testCount} Diagnostic Tests</strong></div>
+            <div class="detail-meta-box"><span>Home Collection</span><strong>${Number(item.home_collection_available) !== 0 ? 'Available' : 'Branch Only'}</strong></div>
+          </div>
+          ${tests.length ? `
+            <div style="margin-top:12px;">
+              <div style="font-size:12px;font-weight:700;color:var(--navy);">Tests Included in This Package</div>
+              <div class="detail-included-list">
+                ${tests.map(t => `
+                  <div class="detail-included-row">
+                    <span style="font-weight:600;color:var(--dark-text);">${esc(t.name || t)}</span>
+                    <span style="color:var(--muted);flex-shrink:0;">${esc(t.sample_type || 'Blood')} · ${esc(t.report_time || '24h')}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        `;
+      }
+
+      overlay.innerHTML = `
+        <div class="modal item-detail-modal">
+          <div class="modal-header">
+            <div>
+              <span class="badge badge-blue" style="font-size:10px;margin-bottom:4px;">
+                ${type === 'package' ? 'Health Checkup Package' : `Lab Test${item.test_code ? ' · ' + esc(item.test_code) : ''}`}
+              </span>
+              <h3 class="modal-title" style="margin:0;">${esc(item.name)}</h3>
+            </div>
+            <button type="button" class="modal-close" id="rp-detail-close" aria-label="Close">&times;</button>
+          </div>
+          <div class="modal-body" style="max-height:72vh;overflow-y:auto;">
+            ${item.description ? `<p style="font-size:var(--fs-sm);color:var(--muted);margin-bottom:12px;line-height:1.5;">${esc(item.description)}</p>` : ''}
+
+            <div style="font-size:12px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:0.04em;">All Lab Prices (Tap to Select Lab)</div>
+            <div class="detail-lab-list">${labRowsHtml}</div>
+
+            <div class="lab-report-notice" style="margin-top:10px;">
+              ${icon('shield')}
+              <span>Your sample will be tested at <strong>${esc(activeLabLabel)}</strong> and your report will be generated by <strong>${esc(activeLabLabel)}</strong>.</span>
+            </div>
+
+            ${metaHtml}
+          </div>
+          <div class="modal-footer" style="justify-content:space-between;gap:10px;">
+            <div>
+              <div style="font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;">Selected (${esc(activeLabLabel)})</div>
+              <div style="font-size:18px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;">${fmt(getLabPrice(item, type, activeLab))}</div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-secondary" id="rp-detail-cancel">Close</button>
+              ${typeof opts.onToggleCart === 'function' ? `
+                <button type="button" class="btn ${inCart ? 'btn-secondary' : 'btn-primary'}" id="rp-detail-cart-btn">
+                  ${inCart ? `${icon('check')} <span>In Cart (Remove)</span>` : `${icon('plus')} <span>Add to Booking</span>`}
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+
+      overlay.querySelector('#rp-detail-close')?.addEventListener('click', () => overlay.classList.remove('open'));
+      overlay.querySelector('#rp-detail-cancel')?.addEventListener('click', () => overlay.classList.remove('open'));
+      overlay.querySelectorAll('[data-detail-lab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const next = setSelectedLab(btn.dataset.detailLab);
+          if (typeof opts.onLabChange === 'function') opts.onLabChange(next);
+          renderBody();
+        });
+      });
+      overlay.querySelector('#rp-detail-cart-btn')?.addEventListener('click', () => {
+        if (typeof opts.onToggleCart === 'function') opts.onToggleCart(item, type);
+        renderBody();
+      });
+    };
+
+    renderBody();
+    overlay.classList.add('open');
+  }
+
+  return {
+    logoSVG,
+    icon,
+    icons,
+    customerNavbar,
+    customerFooter,
+    updateCartBadge,
+    LAB_OPTIONS,
+    getSelectedLab,
+    setSelectedLab,
+    getLabLabel,
+    getLabPrice,
+    renderLabSelector,
+    openItemDetailsModal,
+  };
 })();
+window.Components = Components;

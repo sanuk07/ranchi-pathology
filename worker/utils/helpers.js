@@ -481,3 +481,50 @@ function placeVersionInfo(grid, size, version) {
     grid[c][r] = bit;
   }
 }
+
+let labSchemaEnsured = false;
+
+/**
+ * Idempotently ensure lab-specific pricing & selected_lab columns exist on D1.
+ */
+export async function ensureLabSchema(db) {
+  if (labSchemaEnsured || !db) return;
+  const stmts = [
+    'ALTER TABLE tests ADD COLUMN thyrocare_price REAL DEFAULT NULL',
+    'ALTER TABLE tests ADD COLUMN lalpath_price REAL DEFAULT NULL',
+    'ALTER TABLE packages ADD COLUMN thyrocare_price REAL DEFAULT NULL',
+    'ALTER TABLE packages ADD COLUMN lalpath_price REAL DEFAULT NULL',
+    "ALTER TABLE bookings ADD COLUMN selected_lab TEXT DEFAULT 'ranchi_pathology'",
+  ];
+  for (const sql of stmts) {
+    try {
+      await db.prepare(sql).run();
+    } catch {
+      // Column already exists
+    }
+  }
+  labSchemaEnsured = true;
+}
+
+export function normalizeLabKey(lab) {
+  const v = String(lab || '').trim().toLowerCase();
+  if (v === 'thyrocare') return 'thyrocare';
+  if (v === 'lal_pathlabs' || v === 'lalpath' || v === 'dr_lal_pathlabs') return 'lal_pathlabs';
+  return 'ranchi_pathology';
+}
+
+export function resolveLabPrice(item, type, lab) {
+  const key = normalizeLabKey(lab);
+  if (key === 'thyrocare' && item.thyrocare_price !== null && item.thyrocare_price !== undefined && item.thyrocare_price !== '') {
+    return Number(item.thyrocare_price);
+  }
+  if (key === 'lal_pathlabs' && item.lalpath_price !== null && item.lalpath_price !== undefined && item.lalpath_price !== '') {
+    return Number(item.lalpath_price);
+  }
+  if (type === 'package') {
+    return Number(item.offer_price);
+  }
+  return item.discounted_price !== null && item.discounted_price !== undefined
+    ? Number(item.discounted_price)
+    : Number(item.price);
+}

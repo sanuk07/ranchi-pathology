@@ -10,7 +10,7 @@
   <meta property="og:description" content="Preventive wellness health packages with up to 40% discount. Comprehensive parameters with doorstep sample collection.">
   <meta property="og:type" content="website">
 
-  <link rel="stylesheet" href="/assets/css/design-system.css">
+  <link rel="stylesheet" href="/assets/css/design-system.css?v=20261215d">
   <style>
     .page-content {
       padding-top: 88px;
@@ -303,8 +303,54 @@
     }
 
     @media (max-width: 768px) {
+      .page-content {
+        padding-top: 72px;
+      }
+      .packages-header {
+        text-align: left;
+        padding: var(--space-3) 0 var(--space-3);
+      }
+      .packages-header h1 {
+        font-size: var(--fs-2xl);
+        margin-bottom: var(--space-1);
+      }
+      .packages-header p {
+        font-size: var(--fs-xs);
+        margin: 0;
+      }
+      .trust-strip {
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--space-2);
+        margin-bottom: var(--space-5);
+      }
+      .trust-pill {
+        padding: var(--space-2) var(--space-3);
+        font-size: var(--fs-xs);
+        gap: var(--space-2);
+      }
+      .trust-icon-box {
+        width: 30px;
+        height: 30px;
+      }
       .package-card {
         padding: var(--space-4);
+      }
+      .included-test-list {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px 10px;
+      }
+      .test-extra-list.open {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px 10px;
+      }
+      .test-extra-count {
+        grid-column: 1 / -1;
+      }
+      .pkg-current-price {
+        font-variant-numeric: tabular-nums;
       }
       .cart-summary-inner {
         flex-direction: row;
@@ -371,6 +417,9 @@
         </div>
       </section>
 
+      <!-- Testing Lab Selector -->
+      <div id="lab-selector-slot"></div>
+
       <!-- Packages Grid / Loading / Empty -->
       <section id="packages-section" aria-live="polite">
         <div class="grid grid-3" id="packages-grid">
@@ -420,7 +469,7 @@
   <div id="footer"></div>
 
   <!-- Scripts -->
-  <script src="/assets/js/components.js"></script>
+  <script src="/assets/js/components.js?v=20261215d"></script>
   <script src="/assets/js/ui.js"></script>
   <script src="/assets/js/api.js"></script>
 
@@ -477,6 +526,9 @@
     function saveCart() {
       localStorage.setItem('rp_cart', JSON.stringify(state.cart));
       updateFloatingCart();
+      if (window.Components && Components.updateCartBadge) {
+        Components.updateCartBadge();
+      }
     }
 
     function isPackageInCart(pkgId) {
@@ -485,7 +537,7 @@
 
     function bookPackage(pkg) {
       const id = Number(pkg.id);
-      const effectivePrice = Number(pkg.offer_price || pkg.price || 0);
+      const effectivePrice = Components.getLabPrice(pkg, 'package');
       const existingIdx = state.cart.findIndex(i => i.type === 'package' && Number(i.id) === id);
 
       if (existingIdx >= 0) {
@@ -552,7 +604,7 @@
       grid.innerHTML = state.packages.map((pkg, idx) => {
         const inCart = isPackageInCart(pkg.id);
         const originalPrice = Number(pkg.original_price || 0);
-        const offerPrice = Number(pkg.offer_price || pkg.price || 0);
+        const offerPrice = Components.getLabPrice(pkg, 'package');
         const savingsAmount = Math.max(0, originalPrice - offerPrice);
         const savingsPercent = originalPrice > 0 ? Math.round((savingsAmount / originalPrice) * 100) : (pkg.discount_percent || 0);
 
@@ -565,7 +617,7 @@
         const isHighlight = idx === 0 || pkg.slug === 'full-body-checkup';
 
         return `
-          <article class="glass-card package-card fade-in ${isHighlight ? 'highlight' : ''}" data-pkg-id="${pkg.id}">
+          <article class="glass-card package-card clickable-card fade-in ${isHighlight ? 'highlight' : ''}" data-pkg-id="${pkg.id}">
             ${isHighlight ? `<div class="popular-tag">Most Popular</div>` : ''}
 
             <div class="pkg-top">
@@ -630,10 +682,33 @@
 
       // Attach Book Package handlers
       grid.querySelectorAll('.btn-book-pkg').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
           const id = Number(btn.dataset.id);
           const pkgObj = state.packages.find(p => Number(p.id) === id);
           if (pkgObj) bookPackage(pkgObj);
+        });
+      });
+
+      // Attach Package Card Details Modal listener
+      grid.querySelectorAll('.package-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('button, .test-extra-count')) return;
+          const id = Number(card.dataset.pkgId);
+          const pkgObj = state.packages.find(p => Number(p.id) === id);
+          if (!pkgObj) return;
+          Components.openItemDetailsModal(pkgObj, 'package', {
+            isInCart: () => isPackageInCart(pkgObj.id),
+            onToggleCart: () => bookPackage(pkgObj),
+            onLabChange: () => {
+              Components.renderLabSelector('lab-selector-slot', () => {
+                syncCartPricesForLab();
+                renderPackages();
+              });
+              syncCartPricesForLab();
+              renderPackages();
+            },
+          });
         });
       });
     }
@@ -648,9 +723,27 @@
     };
 
     // Initial Fetch & Boot
+    function syncCartPricesForLab() {
+      let changed = false;
+      state.cart.forEach(c => {
+        if (c.type === 'package') {
+          const p = state.packages.find(x => Number(x.id) === Number(c.id));
+          if (p) {
+            c.price = Components.getLabPrice(p, 'package');
+            changed = true;
+          }
+        }
+      });
+      if (changed) saveCart();
+    }
+
     async function init() {
       loadCart();
       updateFloatingCart();
+      Components.renderLabSelector('lab-selector-slot', () => {
+        syncCartPricesForLab();
+        renderPackages();
+      });
 
       try {
         const res = await API.get('/packages');

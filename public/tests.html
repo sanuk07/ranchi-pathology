@@ -10,7 +10,7 @@
   <meta property="og:description" content="Search affordable diagnostic tests, check fasting instructions, and book home collection with instant confirmation.">
   <meta property="og:type" content="website">
 
-  <link rel="stylesheet" href="/assets/css/design-system.css">
+  <link rel="stylesheet" href="/assets/css/design-system.css?v=20261215d">
   <style>
     .page-content {
       padding-top: 88px;
@@ -339,11 +339,82 @@
     }
 
     @media (max-width: 768px) {
+      .page-content {
+        padding-top: 72px;
+      }
+      .catalog-header {
+        text-align: left;
+        padding: var(--space-3) 0 var(--space-3);
+      }
+      .catalog-header h1 {
+        font-size: var(--fs-2xl);
+        margin-bottom: var(--space-1);
+      }
+      .catalog-header p {
+        font-size: var(--fs-xs);
+        margin: 0;
+      }
+      .filter-panel {
+        position: sticky;
+        top: 64px;
+        z-index: 40;
+        background: rgba(248, 249, 255, 0.92);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        margin: 0 calc(var(--space-4) * -1) var(--space-4);
+        padding: var(--space-3) var(--space-4);
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        border-bottom: 1px solid rgba(195, 198, 214, 0.25);
+        gap: var(--space-3);
+      }
+      .search-row {
+        gap: var(--space-2);
+      }
       .sort-box {
         width: 100%;
       }
+      .chips-wrapper {
+        padding-bottom: 2px;
+      }
+      #tests-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--space-3);
+      }
       .test-card {
-        padding: var(--space-4);
+        padding: 12px;
+        border-radius: var(--radius-lg);
+      }
+      .test-card-top {
+        margin-bottom: var(--space-2);
+      }
+      .test-badge-row {
+        gap: 4px;
+        margin-bottom: 6px;
+      }
+      .test-code {
+        font-size: 0.65rem;
+      }
+      .test-title {
+        font-size: 0.9rem;
+        line-height: 1.3;
+        margin-bottom: 6px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .test-desc {
+        display: none;
+      }
+      .test-meta-pills {
+        gap: 4px;
+        margin-bottom: var(--space-2);
+      }
+      .meta-pill {
+        font-size: 0.68rem;
+        padding: 2px 6px;
       }
       .cart-summary-inner {
         flex-direction: row;
@@ -353,18 +424,25 @@
         display: none;
       }
       .cart-summary-actions .btn {
-        padding: var(--space-2) var(--space-4);
+        padding: var(--space-2) var(--space-3);
         font-size: var(--fs-xs);
         font-weight: 700;
       }
       .test-card-bottom {
         flex-direction: column;
         align-items: stretch;
-        gap: var(--space-3);
+        gap: var(--space-2);
+        padding-top: var(--space-2);
+      }
+      .price-current {
+        font-size: var(--fs-lg);
+        font-variant-numeric: tabular-nums;
       }
       .btn-cart-toggle {
         width: 100%;
         min-width: 0;
+        padding: 8px 10px;
+        font-size: 0.78rem;
       }
     }
   </style>
@@ -384,6 +462,9 @@
         <h1>Diagnostic Tests Catalogue</h1>
         <p>Book authentic medical lab tests with fast report turnaround and doorstep sample collection across Ranchi, Chandwa, and Lohardaga.</p>
       </section>
+
+      <!-- Testing Lab Selector -->
+      <div id="lab-selector-slot"></div>
 
       <!-- Search, Categories & Sort Controls -->
       <section class="glass-card-static filter-panel fade-in">
@@ -474,7 +555,7 @@
   <div id="footer"></div>
 
   <!-- Scripts -->
-  <script src="/assets/js/components.js"></script>
+  <script src="/assets/js/components.js?v=20261215d"></script>
   <script src="/assets/js/ui.js"></script>
   <script src="/assets/js/api.js"></script>
 
@@ -532,6 +613,9 @@
     function saveCart() {
       localStorage.setItem('rp_cart', JSON.stringify(state.cart));
       updateFloatingCart();
+      if (window.Components && Components.updateCartBadge) {
+        Components.updateCartBadge();
+      }
     }
 
     function isInCart(type, id) {
@@ -541,7 +625,7 @@
     function toggleCartItem(test) {
       const id = Number(test.id);
       const idx = state.cart.findIndex(i => i.type === 'test' && Number(i.id) === id);
-      const effectivePrice = Number(test.discounted_price || test.price || 0);
+      const effectivePrice = Components.getLabPrice(test, 'test');
 
       if (idx >= 0) {
         state.cart.splice(idx, 1);
@@ -555,7 +639,7 @@
           price: effectivePrice
         });
         saveCart();
-        UI.toast(`Added "${test.name}" to booking!`, 'success');
+        UI.toast(`Added "${test.name}" (${Components.getLabLabel(Components.getSelectedLab())}) to booking!`, 'success');
       }
       renderTests();
     }
@@ -684,9 +768,9 @@
 
       grid.innerHTML = filtered.map(test => {
         const inCart = isInCart('test', test.id);
-        const hasDiscount = test.discounted_price && Number(test.discounted_price) < Number(test.price);
-        const currentPrice = hasDiscount ? test.discounted_price : test.price;
-        const discountPct = hasDiscount ? Math.round(((test.price - test.discounted_price) / test.price) * 100) : 0;
+        const currentPrice = Components.getLabPrice(test, 'test');
+        const hasDiscount = Number(test.price) > currentPrice;
+        const discountPct = hasDiscount ? Math.round(((test.price - currentPrice) / test.price) * 100) : 0;
 
         // Fasting badge
         const fastingRequired = Number(test.fasting_required) === 1 || test.fasting_required === true;
@@ -699,7 +783,7 @@
         const reportTime = test.report_time || (test.report_time_hours ? `${test.report_time_hours} hours` : '24 hours');
 
         return `
-          <article class="glass-card test-card fade-in" data-id="${test.id}">
+          <article class="glass-card test-card clickable-card fade-in" data-id="${test.id}">
             <div class="test-card-top">
               <div class="test-badge-row">
                 <span class="badge badge-gray test-code">${UI.escapeHtml(test.test_code || 'LAB')}</span>
@@ -751,9 +835,32 @@
       grid.querySelectorAll('.btn-cart-toggle').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.preventDefault();
+          e.stopPropagation();
           const testId = Number(btn.dataset.testId);
           const testObj = state.allTests.find(t => Number(t.id) === testId);
           if (testObj) toggleCartItem(testObj);
+        });
+      });
+
+      // Attach Test Card Details Modal listener
+      grid.querySelectorAll('.test-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('button')) return;
+          const testId = Number(card.dataset.id);
+          const testObj = state.allTests.find(t => Number(t.id) === testId);
+          if (!testObj) return;
+          Components.openItemDetailsModal(testObj, 'test', {
+            isInCart: () => isInCart('test', testObj.id),
+            onToggleCart: () => toggleCartItem(testObj),
+            onLabChange: () => {
+              Components.renderLabSelector('lab-selector-slot', () => {
+                syncCartPricesForLab();
+                renderTests();
+              });
+              syncCartPricesForLab();
+              renderTests();
+            },
+          });
         });
       });
     }
@@ -794,9 +901,27 @@
     });
 
     // Initial Fetch & Boot
+    function syncCartPricesForLab() {
+      let changed = false;
+      state.cart.forEach(c => {
+        if (c.type === 'test') {
+          const t = state.allTests.find(x => Number(x.id) === Number(c.id));
+          if (t) {
+            c.price = Components.getLabPrice(t, 'test');
+            changed = true;
+          }
+        }
+      });
+      if (changed) saveCart();
+    }
+
     async function init() {
       loadCart();
       updateFloatingCart();
+      Components.renderLabSelector('lab-selector-slot', () => {
+        syncCartPricesForLab();
+        renderTests();
+      });
 
       try {
         const [catRes, testRes] = await Promise.allSettled([

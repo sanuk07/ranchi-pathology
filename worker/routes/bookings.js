@@ -12,6 +12,9 @@ import {
   generateBookingId,
   generateTrackingToken,
   generateQRDataUrl,
+  ensureLabSchema,
+  normalizeLabKey,
+  resolveLabPrice,
 } from '../utils/helpers.js';
 import { validateOfferForItems } from './offers.js';
 
@@ -49,8 +52,10 @@ export async function handleBookingRoutes(request, env, path, method, origin) {
 }
 
 async function createBooking(request, env, origin) {
+  await ensureLabSchema(env.DB);
   const body = await parseBody(request);
   if (!body) return errorResponse('Invalid JSON body', 400, origin);
+  const selectedLab = normalizeLabKey(body.selected_lab);
 
   const missing = validateRequired(body, [
     'branch_id',
@@ -147,7 +152,7 @@ async function createBooking(request, env, origin) {
   // 1. Resolve packages first
   for (const { itemId, quantity } of pkgRequests) {
     const pkg = await env.DB.prepare(
-      'SELECT id, slug, name, original_price, offer_price, home_collection_available FROM packages WHERE id = ? AND is_active = 1'
+      'SELECT id, slug, name, original_price, offer_price, thyrocare_price, lalpath_price, home_collection_available FROM packages WHERE id = ? AND is_active = 1'
     ).bind(itemId).first();
     if (!pkg) return errorResponse(`Package #${itemId} not found or inactive`, 404, origin);
     if (appointmentType === 'home_collection' && !pkg.home_collection_available) {
@@ -159,7 +164,7 @@ async function createBooking(request, env, origin) {
     ).bind(pkg.id).all();
     for (const pt of pts) packageTestIds.add(pt.test_id);
 
-    const effectivePrice = Number(pkg.offer_price);
+    const effectivePrice = resolveLabPrice(pkg, 'package', selectedLab);
     const itemDiscount = Math.max(0, Number(pkg.original_price) - effectivePrice);
     const totalPrice = effectivePrice * quantity;
     subtotal += totalPrice;
@@ -178,7 +183,7 @@ async function createBooking(request, env, origin) {
   // 2. Resolve individual tests (skip if already included in a selected package)
   for (const { itemId, quantity } of testRequests) {
     const test = await env.DB.prepare(
-      'SELECT id, test_code, name, price, discounted_price, home_collection_available FROM tests WHERE id = ? AND is_active = 1'
+      'SELECT id, test_code, name, price, discounted_price, thyrocare_price, lalpath_price, home_collection_available FROM tests WHERE id = ? AND is_active = 1'
     ).bind(itemId).first();
     if (!test) return errorResponse(`Test #${itemId} not found or inactive`, 404, origin);
 
@@ -191,7 +196,7 @@ async function createBooking(request, env, origin) {
       return errorResponse(`Test "${test.name}" is not available for home collection`, 400, origin);
     }
 
-    const effectivePrice = test.discounted_price !== null ? Number(test.discounted_price) : Number(test.price);
+    const effectivePrice = resolveLabPrice(test, 'test', selectedLab);
     const itemDiscount = Math.max(0, Number(test.price) - effectivePrice);
     const totalPrice = effectivePrice * quantity;
     subtotal += totalPrice;
@@ -328,9 +333,9 @@ async function createBooking(request, env, origin) {
           patient_name, patient_phone, patient_age, patient_gender, patient_email,
           home_address, home_pincode, home_landmark, home_city, home_contact_instructions,
           subtotal, home_collection_charge, discount_amount, coupon_code, total_amount,
-          notes, consent_given, booking_status, payment_status, sample_status, report_status,
+          notes, consent_given, selected_lab, booking_status, payment_status, sample_status, report_status,
           tracking_token, tracking_token_expires_at, is_demo
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', 'pending', 'pending', 'pending', ?, ?, ?)`
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', 'pending', 'pending', 'pending', ?, ?, ?)`
       ).bind(
         bookingIdStr,
         customerId,
@@ -356,6 +361,7 @@ async function createBooking(request, env, origin) {
         totalAmount,
         body.notes ? sanitizeString(body.notes) : null,
         body.consent_given ? 1 : 0,
+        selectedLab,
         trackingToken,
         trackingExpiresAt,
         isDemo

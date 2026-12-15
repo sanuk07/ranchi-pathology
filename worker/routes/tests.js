@@ -3,7 +3,7 @@
 // =====================================================
 
 import { authMiddleware } from '../utils/auth.js';
-import { jsonResponse, errorResponse, parseBody, validateRequired, sanitizeString } from '../utils/helpers.js';
+import { jsonResponse, errorResponse, parseBody, validateRequired, sanitizeString, ensureLabSchema } from '../utils/helpers.js';
 
 export async function handleTestRoutes(request, env, path, method, origin) {
   // Public routes
@@ -41,6 +41,7 @@ export async function handleTestRoutes(request, env, path, method, origin) {
 }
 
 async function listTests(request, env, origin) {
+  await ensureLabSchema(env.DB);
   const url = new URL(request.url);
   const search = url.searchParams.get('search')?.trim() || '';
   const category = url.searchParams.get('category')?.trim() || '';
@@ -107,6 +108,7 @@ async function listTests(request, env, origin) {
 }
 
 async function getTestById(id, env, origin) {
+  await ensureLabSchema(env.DB);
   const test = await env.DB.prepare(
     `SELECT t.*, c.name AS category_name, c.slug AS category_slug
      FROM tests t
@@ -152,6 +154,7 @@ async function listCategories(request, env, origin) {
 }
 
 async function createTest(request, env, origin) {
+  await ensureLabSchema(env.DB);
   const { admin, error } = await authMiddleware(request, env);
   if (error || !admin) return errorResponse(error || 'Unauthorized', 401, origin);
 
@@ -168,10 +171,22 @@ async function createTest(request, env, origin) {
   const discountedPrice = body.discounted_price !== undefined && body.discounted_price !== null && body.discounted_price !== ''
     ? Number(body.discounted_price)
     : null;
+  const thyrocarePrice = body.thyrocare_price !== undefined && body.thyrocare_price !== null && body.thyrocare_price !== ''
+    ? Number(body.thyrocare_price)
+    : null;
+  const lalpathPrice = body.lalpath_price !== undefined && body.lalpath_price !== null && body.lalpath_price !== ''
+    ? Number(body.lalpath_price)
+    : null;
 
   if (isNaN(price) || price < 0) return errorResponse('Invalid price', 400, origin);
   if (discountedPrice !== null && (isNaN(discountedPrice) || discountedPrice < 0 || discountedPrice > price)) {
     return errorResponse('Invalid discounted price', 400, origin);
+  }
+  if (thyrocarePrice !== null && (isNaN(thyrocarePrice) || thyrocarePrice < 0)) {
+    return errorResponse('Invalid Thyrocare price', 400, origin);
+  }
+  if (lalpathPrice !== null && (isNaN(lalpathPrice) || lalpathPrice < 0)) {
+    return errorResponse('Invalid Dr Lal PathLabs price', 400, origin);
   }
 
   const category = await env.DB.prepare('SELECT id FROM test_categories WHERE id = ?').bind(categoryId).first();
@@ -183,9 +198,10 @@ async function createTest(request, env, origin) {
   const result = await env.DB.prepare(
     `INSERT INTO tests (
       test_code, name, category_id, description, price, discounted_price,
+      thyrocare_price, lalpath_price,
       sample_type, preparation, fasting_required, fasting_hours,
       report_time, home_collection_available, is_active
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   ).bind(
     testCode,
     name,
@@ -193,6 +209,8 @@ async function createTest(request, env, origin) {
     sanitizeString(body.description || ''),
     price,
     discountedPrice,
+    thyrocarePrice,
+    lalpathPrice,
     sanitizeString(body.sample_type || 'Blood'),
     sanitizeString(body.preparation || 'No special preparation required'),
     body.fasting_required ? 1 : 0,
@@ -227,6 +245,7 @@ async function createTest(request, env, origin) {
 }
 
 async function updateTest(id, request, env, origin) {
+  await ensureLabSchema(env.DB);
   const { admin, error } = await authMiddleware(request, env);
   if (error || !admin) return errorResponse(error || 'Unauthorized', 401, origin);
 
@@ -244,15 +263,28 @@ async function updateTest(id, request, env, origin) {
   const discountedPrice = body.discounted_price !== undefined
     ? (body.discounted_price === null || body.discounted_price === '' ? null : Number(body.discounted_price))
     : existing.discounted_price;
+  const thyrocarePrice = body.thyrocare_price !== undefined
+    ? (body.thyrocare_price === null || body.thyrocare_price === '' ? null : Number(body.thyrocare_price))
+    : existing.thyrocare_price;
+  const lalpathPrice = body.lalpath_price !== undefined
+    ? (body.lalpath_price === null || body.lalpath_price === '' ? null : Number(body.lalpath_price))
+    : existing.lalpath_price;
 
   if (isNaN(price) || price < 0) return errorResponse('Invalid price', 400, origin);
   if (discountedPrice !== null && (isNaN(discountedPrice) || discountedPrice < 0 || discountedPrice > price)) {
     return errorResponse('Invalid discounted price', 400, origin);
   }
+  if (thyrocarePrice !== null && (isNaN(thyrocarePrice) || thyrocarePrice < 0)) {
+    return errorResponse('Invalid Thyrocare price', 400, origin);
+  }
+  if (lalpathPrice !== null && (isNaN(lalpathPrice) || lalpathPrice < 0)) {
+    return errorResponse('Invalid Dr Lal PathLabs price', 400, origin);
+  }
 
   await env.DB.prepare(
     `UPDATE tests SET
       test_code = ?, name = ?, category_id = ?, description = ?, price = ?, discounted_price = ?,
+      thyrocare_price = ?, lalpath_price = ?,
       sample_type = ?, preparation = ?, fasting_required = ?, fasting_hours = ?,
       report_time = ?, home_collection_available = ?, is_active = ?, updated_at = datetime('now')
      WHERE id = ?`
@@ -263,6 +295,8 @@ async function updateTest(id, request, env, origin) {
     body.description !== undefined ? sanitizeString(body.description) : existing.description,
     price,
     discountedPrice,
+    thyrocarePrice,
+    lalpathPrice,
     body.sample_type !== undefined ? sanitizeString(body.sample_type) : existing.sample_type,
     body.preparation !== undefined ? sanitizeString(body.preparation) : existing.preparation,
     body.fasting_required !== undefined ? (body.fasting_required ? 1 : 0) : existing.fasting_required,
@@ -294,6 +328,7 @@ async function updateTest(id, request, env, origin) {
 }
 
 async function deactivateTest(id, request, env, origin) {
+  await ensureLabSchema(env.DB);
   const { admin, error } = await authMiddleware(request, env);
   if (error || !admin) return errorResponse(error || 'Unauthorized', 401, origin);
 
@@ -301,17 +336,19 @@ async function deactivateTest(id, request, env, origin) {
   const existing = await env.DB.prepare('SELECT * FROM tests WHERE id = ?').bind(testId).first();
   if (!existing) return errorResponse('Test not found', 404, origin);
 
-  await env.DB.prepare(
-    `UPDATE tests SET is_active = 0, updated_at = datetime('now') WHERE id = ?`
-  ).bind(testId).run();
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM test_branches WHERE test_id = ?').bind(testId),
+    env.DB.prepare('DELETE FROM package_tests WHERE test_id = ?').bind(testId),
+    env.DB.prepare('DELETE FROM tests WHERE id = ?').bind(testId),
+  ]);
 
   const ip = request.headers.get('CF-Connecting-IP') || null;
   await env.DB.prepare(
-    `INSERT INTO audit_logs (admin_id, action, entity_type, entity_id, old_value, new_value, ip_address)
-     VALUES (?, 'deactivate_test', 'test', ?, ?, ?, ?)`
-  ).bind(admin.id, testId, JSON.stringify({ is_active: existing.is_active }), JSON.stringify({ is_active: 0 }), ip).run();
+    `INSERT INTO audit_logs (admin_id, action, entity_type, entity_id, old_value, ip_address)
+     VALUES (?, 'delete_test', 'test', ?, ?, ?)`
+  ).bind(admin.id, testId, JSON.stringify({ test_code: existing.test_code, name: existing.name }), ip).run();
 
-  return jsonResponse({ message: 'Test deactivated successfully', id: testId }, 200, origin);
+  return jsonResponse({ message: 'Test deleted permanently', id: testId }, 200, origin);
 }
 
 async function createCategory(request, env, origin) {
